@@ -11,7 +11,7 @@ public class DishResponseDto {
     private String category;
     private String description;
     private Long price;
-    private String restaurant;
+    private Long idRestaurant;
     private String urlImage;
     private boolean active;
 }

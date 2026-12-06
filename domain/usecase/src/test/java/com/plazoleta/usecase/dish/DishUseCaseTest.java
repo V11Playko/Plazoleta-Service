@@ -2,6 +2,7 @@ package com.plazoleta.usecase.dish;
 
 import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
+import com.plazoleta.model.exception.DishNotFoundException;
 import com.plazoleta.model.exception.RestaurantNotFoundException;
 import com.plazoleta.model.exception.UserIsNotOwnerException;
 import com.plazoleta.model.restaurant.Restaurant;
@@ -12,7 +13,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -36,6 +40,8 @@ class DishUseCaseTest {
         dish.setId(1L);
         dish.setName("Mani");
         dish.setRestaurant(restaurant());
+        dish.setDescription("Sabroso");
+        dish.setPrice(15L);
         return dish;
     }
 
@@ -82,4 +88,51 @@ class DishUseCaseTest {
 
         verify(dishPersistencePort, never()).createDish(any());
     }
+
+    @Test
+    void updateDish_shouldChangeOnlyDescriptionAndPrice_whenUserIsOwner() {
+        Dish storedDish = dish();
+        Dish request = new Dish();
+        request.setId(1L);
+        request.setDescription("Muy sabroso");
+        request.setPrice(20L);
+        request.setName("Arepa huevo");
+        when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
+
+        dishUseCase.updateDish(request, 5L);
+
+        assertEquals("Muy sabroso", storedDish.getDescription());
+        assertEquals(20L, storedDish.getPrice());
+        assertEquals("Mani", storedDish.getName());
+        verify(dishPersistencePort).updateDish(storedDish);
+    }
+
+    @Test
+    void updateDish_shouldThrowDishNotFoundException_whenDishDoesNotExist() {
+        Dish updatedDish = new Dish();
+        updatedDish.setId(11L);
+        when(dishPersistencePort.getDishById(11L)).thenThrow(new DishNotFoundException());
+
+        assertThrows(DishNotFoundException.class, () -> dishUseCase.updateDish(updatedDish, 5L));
+
+        verify(dishPersistencePort, never()).updateDish(any());
+    }
+
+    @Test
+    void  updateDish_shouldThrowUserIsNotOwnerException_whenUserIsNotOwner() {
+        Dish storedDish = dish();
+        storedDish.getRestaurant().setIdOwner(32L);
+        Dish request = new Dish();
+        request.setId(1L);
+        request.setDescription("Muy sabroso");
+        request.setPrice(20L);
+        when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
+
+        assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.updateDish(request, 5L));
+
+        verify(dishPersistencePort, never()).updateDish(any());
+        assertEquals("Sabroso", storedDish.getDescription());
+    }
+
+
 }

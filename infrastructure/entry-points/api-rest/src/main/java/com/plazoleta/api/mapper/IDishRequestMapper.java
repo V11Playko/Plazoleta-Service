@@ -1,5 +1,6 @@
 package com.plazoleta.api.mapper;
 
+import com.plazoleta.api.dto.request.DishModifyRequestDto;
 import com.plazoleta.api.dto.request.DishRequestDto;
 import com.plazoleta.model.dish.Dish;
 import org.mapstruct.Mapper;
@@ -14,4 +15,6 @@ public interface IDishRequestMapper {
     @Mapping(target = "restaurant.id", source = "idRestaurant")
     @Mapping(target = "restaurant.idOwner", source = "idOwner")
     Dish toDish(DishRequestDto dishRequestDto);
+
+    Dish toDishUpdated(DishModifyRequestDto dishModifyRequestDto);
 }
