@@ -1,0 +1,23 @@
+package com.plazoleta.api.handler.impl;
+
+import com.plazoleta.api.dto.request.DishRequestDto;
+import com.plazoleta.api.handler.IDishHandler;
+import com.plazoleta.api.mapper.IDishRequestMapper;
+import com.plazoleta.usecase.api.IDishServicePort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class DishHandler implements IDishHandler {
+
+    private final IDishServicePort dishServicePort;
+    private final IDishRequestMapper dishRequestMapper;
+
+    @Override
+    public void createDish(DishRequestDto dishRequestDto) {
+        dishServicePort.createDish(dishRequestMapper.toDish(dishRequestDto));
+    }
+}
