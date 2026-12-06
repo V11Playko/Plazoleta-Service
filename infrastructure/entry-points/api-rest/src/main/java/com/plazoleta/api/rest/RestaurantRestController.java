@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Collections;
 import java.util.Map;
 
-import static com.plazoleta.api.config.Constants.*;
+import static com.plazoleta.api.config.Constants.RESPONSE_MESSAGE_KEY;
+import static com.plazoleta.api.config.Constants.RESTAURANT_CREATED_MESSAGE;
+
 
 @RestController
 @RequestMapping("/api/v1/restaurants")

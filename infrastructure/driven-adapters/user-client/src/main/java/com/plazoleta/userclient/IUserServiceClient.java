@@ -9,5 +9,5 @@ import org.springframework.web.service.annotation.HttpExchange;
 public interface IUserServiceClient {
 
     @GetExchange("/{id}")
-    UserClientResponse getUserById(@PathVariable Long id);
+    UserClientResponse getUserById(@PathVariable("id") Long id);
 }
