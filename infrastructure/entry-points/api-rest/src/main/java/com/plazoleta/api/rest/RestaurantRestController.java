@@ -1,0 +1,44 @@
+package com.plazoleta.api.rest;
+
+import com.plazoleta.api.dto.request.RestaurantRequestDto;
+import com.plazoleta.api.handler.IRestaurantHandler;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Collections;
+import java.util.Map;
+
+import static com.plazoleta.api.config.Constants.*;
+
+@RestController
+@RequestMapping("/api/v1/restaurants")
+@RequiredArgsConstructor
+public class RestaurantRestController {
+
+    private final IRestaurantHandler restaurantHandler;
+
+    @Operation(summary = "Add a new Restaurant")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Restaurant created",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(example = "{\"message\": \"Restaurant created successfully\"}"))),
+            @ApiResponse(responseCode = "409", description = "Restaurant already exists", content = @Content)
+    })
+    @PostMapping()
+    public ResponseEntity<Map<String, String>> createRestaurant(@RequestBody @Valid RestaurantRequestDto restaurantRequestDto) {
+        restaurantHandler.createRestaurant(restaurantRequestDto);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, RESTAURANT_CREATED_MESSAGE));
+    }
+}

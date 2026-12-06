@@ -1,0 +1,13 @@
+package com.plazoleta.api.config;
+
+public class Constants {
+
+    public static final String RESPONSE_MESSAGE_KEY = "message";
+    public static final String RESTAURANT_CREATED_MESSAGE = "Restaurant created successfully";
+    public static final String RESPONSE_ERROR_MESSAGE_KEY = "error";
+    public static final String OWNER_NOT_FOUND_MESSAGE = "Owner not found";
+    public static final String USER_IS_NOT_OWNER_MESSAGE = "User is not owner";
+    public static final String USER_SERVICE_UNVAILABLE_MESSAGE = "User service unavailable.";
+
+
+}
