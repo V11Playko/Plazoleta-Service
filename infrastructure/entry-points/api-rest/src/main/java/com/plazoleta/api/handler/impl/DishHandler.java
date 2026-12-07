@@ -22,8 +22,8 @@ public class DishHandler implements IDishHandler {
     private final IDishResponseMapper dishResponseMapper;
 
     @Override
-    public void createDish(DishRequestDto dishRequestDto) {
-        dishServicePort.createDish(dishRequestMapper.toDish(dishRequestDto));
+    public void createDish(DishRequestDto dishRequestDto, Long idOwner) {
+        dishServicePort.createDish(dishRequestMapper.toDish(dishRequestDto), idOwner);
     }
 
     @Override

@@ -60,7 +60,7 @@ class DishUseCaseTest {
         Restaurant savedRestaurant = restaurant();
         when(restaurantPersistencePort.findRestaurantById(1L)).thenReturn(savedRestaurant);
 
-        dishUseCase.createDish(dish);
+        dishUseCase.createDish(dish, 5L);
 
         assertTrue(dish.isActive());
         assertSame(savedRestaurant, dish.getRestaurant());
@@ -72,7 +72,7 @@ class DishUseCaseTest {
         Dish dish = dish();
         when(restaurantPersistencePort.findRestaurantById(restaurant().getId())).thenThrow(new RestaurantNotFoundException());
 
-        assertThrows(RestaurantNotFoundException.class, () -> dishUseCase.createDish(dish));
+        assertThrows(RestaurantNotFoundException.class, () -> dishUseCase.createDish(dish, 5L));
 
         verify(dishPersistencePort, never()).createDish(any());
     }
@@ -84,7 +84,7 @@ class DishUseCaseTest {
         savedRestaurant.setIdOwner(9L);
         when(restaurantPersistencePort.findRestaurantById(1L)).thenReturn(savedRestaurant);
 
-        assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.createDish(dish));
+        assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.createDish(dish, 5L));
 
         verify(dishPersistencePort, never()).createDish(any());
     }
