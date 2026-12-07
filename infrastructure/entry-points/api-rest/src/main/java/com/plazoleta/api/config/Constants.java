@@ -11,5 +11,7 @@ public class Constants {
     public static final String DISH_CREATED_MESSAGE =  "Dish created successfully";
     public static final String RESTAURANT_NOT_FOUND_MESSAGE =  "Restaurant not found";
     public static final String DISH_NOT_FOUND_MESSAGE =  "Dish not found";
+    public static final String UNAUTHORIZED_MESSAGE = "Unauthorized";
+    public static final String FORBIDDEN_MESSAGE = "Forbidden";
 
 }
