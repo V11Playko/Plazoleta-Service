@@ -29,4 +29,9 @@ public class DishJpaAdapter implements IDishPersistencePort {
     public void updateDish(Dish dish) {
         dishRepository.save(dishEntityMapper.toEntity(dish));
     }
+
+    @Override
+    public void updateDishState(Dish dish) {
+        dishRepository.save(dishEntityMapper.toEntity(dish));
+    }
 }
