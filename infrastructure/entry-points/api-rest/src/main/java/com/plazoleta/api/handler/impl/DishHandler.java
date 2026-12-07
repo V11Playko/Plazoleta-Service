@@ -2,6 +2,7 @@ package com.plazoleta.api.handler.impl;
 
 import com.plazoleta.api.dto.request.DishModifyRequestDto;
 import com.plazoleta.api.dto.request.DishRequestDto;
+import com.plazoleta.api.dto.request.DishStateRequestDto;
 import com.plazoleta.api.dto.response.DishResponseDto;
 import com.plazoleta.api.handler.IDishHandler;
 import com.plazoleta.api.mapper.IDishRequestMapper;
@@ -35,5 +36,10 @@ public class DishHandler implements IDishHandler {
     @Override
     public void updateDish(DishModifyRequestDto dishModifyRequestDto, Long idOwner) {
         dishServicePort.updateDish(dishRequestMapper.toDishUpdated(dishModifyRequestDto), idOwner);
+    }
+
+    @Override
+    public void updateDishState(DishStateRequestDto dishRequestDto, Long idOwner) {
+        dishServicePort.updateDishState(dishRequestMapper.toDishState(dishRequestDto), idOwner);
     }
 }

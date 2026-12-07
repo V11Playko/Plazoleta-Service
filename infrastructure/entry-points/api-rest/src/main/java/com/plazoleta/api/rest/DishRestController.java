@@ -3,6 +3,7 @@ package com.plazoleta.api.rest;
 
 import com.plazoleta.api.dto.request.DishModifyRequestDto;
 import com.plazoleta.api.dto.request.DishRequestDto;
+import com.plazoleta.api.dto.request.DishStateRequestDto;
 import com.plazoleta.api.dto.response.DishResponseDto;
 import com.plazoleta.api.handler.IDishHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
@@ -47,7 +49,7 @@ public class DishRestController {
     @PostMapping()
     public ResponseEntity<Map<String, String>> createDish(@RequestBody @Valid DishRequestDto dishRequestDto,
                                                           Authentication authentication) {
-        dishHandler.createDish(dishRequestDto, idOwnerFrom(authentication));
+        dishHandler.createDish(dishRequestDto, idUserFrom(authentication));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, DISH_CREATED_MESSAGE));
     }
@@ -74,12 +76,25 @@ public class DishRestController {
     public ResponseEntity<Void> updateDish(@PathVariable("id") Long id, @RequestBody @Valid DishModifyRequestDto dishModifyRequestDto,
                                            Authentication authentication) {
         dishModifyRequestDto.setId(id);
-        dishHandler.updateDish(dishModifyRequestDto, idOwnerFrom(authentication));
+        dishHandler.updateDish(dishModifyRequestDto, idUserFrom(authentication));
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    /** El id del usuario es el claim 'sub' del token (lo pone user-service al hacer login). */
-    private Long idOwnerFrom(Authentication authentication) {
+    @Operation(summary = "Update dish state",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "The dish  state updated",
+                            content = @Content(mediaType = "application/json",
+                                    array = @ArraySchema(schema = @Schema(implementation = DishResponseDto.class)))),
+                    @ApiResponse(responseCode = "404", description = "No data found")})
+    @PatchMapping("/states/{id}")
+    public ResponseEntity<DishResponseDto> updateDishState(@PathVariable("id") Long id,@Valid @RequestBody DishStateRequestDto dishStateRequestDto,
+                                                           Authentication authentication) {
+        dishStateRequestDto.setId(id);
+        dishHandler.updateDishState(dishStateRequestDto, idUserFrom(authentication));
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    private Long idUserFrom(Authentication authentication) {
         return Long.valueOf(authentication.getName());
     }
 
