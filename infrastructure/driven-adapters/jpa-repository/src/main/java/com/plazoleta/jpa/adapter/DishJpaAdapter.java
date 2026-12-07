@@ -4,6 +4,7 @@ import com.plazoleta.jpa.mapper.IDishEntityMapper;
 import com.plazoleta.jpa.repository.IDishRepository;
 import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
+import com.plazoleta.model.exception.DishNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -14,6 +15,18 @@ public class DishJpaAdapter implements IDishPersistencePort {
 
     @Override
     public void createDish(Dish dish) {
+        dishRepository.save(dishEntityMapper.toEntity(dish));
+    }
+
+    @Override
+    public Dish getDishById(Long id) {
+        return dishEntityMapper.toModel(dishRepository.findById(id)
+                .orElseThrow(DishNotFoundException::new));
+    }
+
+
+    @Override
+    public void updateDish(Dish dish) {
         dishRepository.save(dishEntityMapper.toEntity(dish));
     }
 }

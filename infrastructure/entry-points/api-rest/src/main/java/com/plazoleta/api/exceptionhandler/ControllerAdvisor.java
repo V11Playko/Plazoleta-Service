@@ -1,6 +1,7 @@
 package com.plazoleta.api.exceptionhandler;
 
 
+import com.plazoleta.model.exception.DishNotFoundException;
 import com.plazoleta.model.exception.OwnerNotFoundException;
 import com.plazoleta.model.exception.RestaurantNotFoundException;
 import com.plazoleta.model.exception.UserIsNotOwnerException;
@@ -74,6 +75,13 @@ public class ControllerAdvisor {
             RestaurantNotFoundException restaurantNotFoundException) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, RESTAURANT_NOT_FOUND_MESSAGE));
+    }
+
+    @ExceptionHandler(DishNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleDishNotFoundException(
+            DishNotFoundException dishNotFoundException) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, DISH_NOT_FOUND_MESSAGE));
     }
 
 }

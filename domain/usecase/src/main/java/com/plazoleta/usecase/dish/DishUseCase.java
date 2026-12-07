@@ -30,4 +30,21 @@ public class DishUseCase implements IDishServicePort {
         dish.setRestaurant(restaurant);
         dishPersistencePort.createDish(dish);
     }
+
+    @Override
+    public Dish getDishById(Long id) {
+        return dishPersistencePort.getDishById(id);
+    }
+
+    @Override
+    public void updateDish(Dish dishUpdated, Long idOwner) {
+        Dish dish = dishPersistencePort.getDishById(dishUpdated.getId());
+
+        if (!dish.getRestaurant().getIdOwner().equals(idOwner)) {
+            throw new UserIsNotOwnerException();
+        }
+        dish.setDescription(dishUpdated.getDescription());
+        dish.setPrice(dishUpdated.getPrice());
+        dishPersistencePort.updateDish(dish);
+    }
 }
