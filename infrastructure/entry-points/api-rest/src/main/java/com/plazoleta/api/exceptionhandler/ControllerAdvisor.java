@@ -2,6 +2,7 @@ package com.plazoleta.api.exceptionhandler;
 
 
 import com.plazoleta.model.exception.OwnerNotFoundException;
+import com.plazoleta.model.exception.RestaurantNotFoundException;
 import com.plazoleta.model.exception.UserIsNotOwnerException;
 import com.plazoleta.model.exception.UserServiceUnavailableException;
 import jakarta.validation.ConstraintViolation;
@@ -66,6 +67,13 @@ public class ControllerAdvisor {
             UserServiceUnavailableException userServiceUnavailableException) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, USER_SERVICE_UNVAILABLE_MESSAGE));
+    }
+
+    @ExceptionHandler(RestaurantNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleRestaurantNotFoundException(
+            RestaurantNotFoundException restaurantNotFoundException) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, RESTAURANT_NOT_FOUND_MESSAGE));
     }
 
 }

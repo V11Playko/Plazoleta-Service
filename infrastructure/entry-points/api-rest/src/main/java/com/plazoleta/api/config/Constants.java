@@ -8,6 +8,7 @@ public class Constants {
     public static final String OWNER_NOT_FOUND_MESSAGE = "Owner not found";
     public static final String USER_IS_NOT_OWNER_MESSAGE = "User is not owner";
     public static final String USER_SERVICE_UNVAILABLE_MESSAGE = "User service unavailable.";
-
+    public static final String DISH_CREATED_MESSAGE =  "Dish created successfully";
+    public static final String RESTAURANT_NOT_FOUND_MESSAGE =  "Restaurant not found";
 
 }

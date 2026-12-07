@@ -14,6 +14,9 @@ spring:
     driverClassName: "org.postgresql.Driver"
   jpa:
     databasePlatform: "org.hibernate.dialect.PostgreSQLDialect"
+  jackson:
+    deserialization:
+      accept-float-as-int: false
 
 services:
   user:
@@ -31,5 +34,7 @@ management:
     health:
       probes:
         enabled: true
+appDescription: "Plazoleta - plazoleta service"
+appVersion: "1.0.0"
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
