@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,6 +35,13 @@ class DishUseCaseTest {
     @InjectMocks
     private DishUseCase dishUseCase;
 
+    private Restaurant restaurant() {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(1L);
+        restaurant.setName("Restaurant 1");
+        restaurant.setIdOwner(5L);
+        return restaurant;
+    }
 
     private Dish dish() {
         Dish dish = new Dish();
@@ -42,16 +50,8 @@ class DishUseCaseTest {
         dish.setRestaurant(restaurant());
         dish.setDescription("Sabroso");
         dish.setPrice(15L);
+        dish.setActive(true);
         return dish;
-    }
-
-
-    private Restaurant restaurant() {
-        Restaurant restaurant = new Restaurant();
-        restaurant.setId(1L);
-        restaurant.setName("Restaurant 1");
-        restaurant.setIdOwner(5L);
-        return restaurant;
     }
 
     @Test
@@ -134,5 +134,44 @@ class DishUseCaseTest {
         assertEquals("Sabroso", storedDish.getDescription());
     }
 
+    @Test
+    void updateDishState_shouldChangeOnlyState_whenUserIsOwner() {
+        Dish storedDish = dish();
+        Dish request = new Dish();
+        request.setId(1L);
+        request.setActive(false);
+        when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
 
+        dishUseCase.updateDishState(request, 5L);
+
+        assertFalse(storedDish.isActive());
+        assertEquals("Mani", storedDish.getName());
+        verify(dishPersistencePort).updateDishState(storedDish);
+    }
+
+    @Test
+    void updateDishState_shouldThrowUserIsNotOwnerException_whenUserIsNotOwner() {
+    Dish storedDish = dish();
+    storedDish.getRestaurant().setIdOwner(32L);
+    Dish request = new Dish();
+    request.setId(1L);
+    request.setActive(false);
+    when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
+
+    assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.updateDishState(request, 5L));
+
+    assertTrue(storedDish.isActive());
+    verify(dishPersistencePort, never()).updateDishState(any());
+    }
+
+    @Test
+    void getDishById_shouldReturnDish() {
+        Dish storedDish = dish();
+        when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
+
+        Dish result = dishUseCase.getDishById(1L);
+
+        assertSame(storedDish, result);
+        verify(dishPersistencePort).getDishById(1L);
+    }
 }
