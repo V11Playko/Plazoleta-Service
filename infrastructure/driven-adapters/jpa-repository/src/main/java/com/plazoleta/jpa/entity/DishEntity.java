@@ -28,7 +28,10 @@ public class DishEntity {
     @Column(name = "id", nullable = false)
     private Long id;
     private String name;
-    private String category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_category", nullable = false)
+    private CategoryEntity category;
     private String description;
     private Long price;
 
