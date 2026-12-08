@@ -10,10 +10,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 
 import java.io.IOException;
 
-/**
- * Reenvia a user-service el mismo token con el que llego la peticion a plazoleta,
- * para que user-service sepa quien esta preguntando y aplique sus propias reglas por rol.
- */
+
 public class BearerTokenInterceptor implements ClientHttpRequestInterceptor {
 
     @Override

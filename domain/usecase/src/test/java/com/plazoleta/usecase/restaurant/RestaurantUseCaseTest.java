@@ -13,10 +13,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -90,5 +93,15 @@ class RestaurantUseCaseTest {
         assertThrows(UserServiceUnavailableException.class, () -> restaurantUseCase.createRestaurant(restaurant));
 
         verify(restaurantPersistencePort, never()).createRestaurant(any());
+    }
+
+    @Test
+    void getAllRestaurants_shouldReturnAllRestaurants() {
+        List<Restaurant> restaurants = new ArrayList<>();
+        when(restaurantPersistencePort.getAllRestaurants(0, 10)).thenReturn(restaurants);
+
+        List<Restaurant> result = restaurantUseCase.getAllRestaurants(0, 10);
+
+        assertSame(restaurants, result);
     }
 }

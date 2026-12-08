@@ -8,6 +8,8 @@ import com.plazoleta.model.user.User;
 import com.plazoleta.model.user.gateways.IUserClientPort;
 import com.plazoleta.usecase.api.IRestaurantServicePort;
 
+import java.util.List;
+
 public class RestaurantUseCase implements IRestaurantServicePort {
 
     private final IRestaurantPersistencePort restaurantPersistencePort;
@@ -29,5 +31,10 @@ public class RestaurantUseCase implements IRestaurantServicePort {
             throw new UserIsNotOwnerException();
         }
         restaurantPersistencePort.createRestaurant(restaurant);
+    }
+
+    @Override
+    public List<Restaurant> getAllRestaurants(int page, int numberOfElements) {
+        return restaurantPersistencePort.getAllRestaurants(page, numberOfElements);
     }
 }

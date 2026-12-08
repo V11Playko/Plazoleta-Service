@@ -1,6 +1,7 @@
 package com.plazoleta.api.rest;
 
 import com.plazoleta.api.dto.request.RestaurantRequestDto;
+import com.plazoleta.api.dto.response.RestaurantForClientResponseDto;
 import com.plazoleta.api.handler.IRestaurantHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -8,15 +9,20 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static com.plazoleta.api.config.Constants.RESPONSE_MESSAGE_KEY;
@@ -42,5 +48,18 @@ public class RestaurantRestController {
         restaurantHandler.createRestaurant(restaurantRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, RESTAURANT_CREATED_MESSAGE));
+    }
+
+    @Operation(summary = "Get all the restaurants")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Restaurants list returned", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Restaurant already exists", content = @Content)
+    })
+    @GetMapping()
+    public ResponseEntity<List<RestaurantForClientResponseDto>> listRestaurant(
+            @PositiveOrZero @RequestParam("page") int page,
+            @Positive @RequestParam("elementsXPage") int elementsXPage
+    ){
+        return ResponseEntity.ok(restaurantHandler.getAllRestaurants(page, elementsXPage));
     }
 }
