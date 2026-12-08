@@ -15,6 +15,7 @@ public class UserClientConfig {
     public IUserServiceClient userServiceClient(@Value("${services.user.url}") String baseUrl) {
         RestClient restClient = RestClient.builder()
                 .baseUrl(baseUrl)
+                .requestInterceptor(new BearerTokenInterceptor())
                 .build();
         return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
                 .build()

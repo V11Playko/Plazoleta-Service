@@ -13,6 +13,7 @@ local.properties
 .settings/
 .loadpath
 .recommenders
+.run
 
 # External tool builders
 .externalToolBuilders/

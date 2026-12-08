@@ -4,6 +4,7 @@ dependencies {
     implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
     implementation 'org.springframework:spring-tx'
+    implementation 'org.springframework.security:spring-security-web'
 
     implementation 'org.mapstruct:mapstruct:1.6.3'
 

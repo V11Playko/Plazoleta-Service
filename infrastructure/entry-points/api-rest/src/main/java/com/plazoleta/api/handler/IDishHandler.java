@@ -5,7 +5,7 @@ import com.plazoleta.api.dto.request.DishRequestDto;
 import com.plazoleta.api.dto.response.DishResponseDto;
 
 public interface IDishHandler {
-    void createDish(DishRequestDto dishRequestDto);
+    void createDish(DishRequestDto dishRequestDto, Long idOwner);
     DishResponseDto getDishById(Long id);
     void updateDish(DishModifyRequestDto dishRequestDto, Long idOwner);
 }

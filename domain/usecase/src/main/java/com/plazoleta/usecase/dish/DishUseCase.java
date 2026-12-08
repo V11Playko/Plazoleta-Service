@@ -18,11 +18,11 @@ public class DishUseCase implements IDishServicePort {
     }
 
     @Override
-    public void createDish(Dish dish) {
+    public void createDish(Dish dish, Long idOwner) {
         Restaurant restaurant = restaurantPersistencePort
                 .findRestaurantById(dish.getRestaurant().getId());
 
-        if (!restaurant.getIdOwner().equals(dish.getRestaurant().getIdOwner())) {
+        if (!restaurant.getIdOwner().equals(idOwner)) {
             throw new UserIsNotOwnerException();
         }
 

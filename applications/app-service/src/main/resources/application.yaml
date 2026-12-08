@@ -18,6 +18,9 @@ spring:
     deserialization:
       accept-float-as-int: false
 
+jwt:
+  secret: ${KEYSECRET_SECURITY}
+
 services:
   user:
     url: ${USER_SERVICE_URL:http://localhost:8091}
