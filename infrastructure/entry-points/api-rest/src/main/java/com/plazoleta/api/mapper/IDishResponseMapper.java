@@ -12,6 +12,7 @@ import org.mapstruct.ReportingPolicy;
 public interface IDishResponseMapper {
 
     @Mapping(target = "idRestaurant", source = "restaurant.id")
+    @Mapping(target = "category", source = "category.name")
     DishResponseDto toResponseDish(Dish dish);
 
 }

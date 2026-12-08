@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v3/**", "/swagger-ui/**", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/restaurants").hasAuthority("ROLE_CLIENT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants/*/dishes").hasAuthority("ROLE_CLIENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/restaurants").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/dishes").hasAuthority("ROLE_OWNER")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/dishes/**").hasAuthority("ROLE_OWNER")

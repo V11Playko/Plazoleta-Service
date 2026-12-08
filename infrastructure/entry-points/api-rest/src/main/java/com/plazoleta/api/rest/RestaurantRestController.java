@@ -1,7 +1,9 @@
 package com.plazoleta.api.rest;
 
 import com.plazoleta.api.dto.request.RestaurantRequestDto;
+import com.plazoleta.api.dto.response.DishResponseDto;
 import com.plazoleta.api.dto.response.RestaurantForClientResponseDto;
+import com.plazoleta.api.handler.IDishHandler;
 import com.plazoleta.api.handler.IRestaurantHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,6 +38,7 @@ import static com.plazoleta.api.config.Constants.RESTAURANT_CREATED_MESSAGE;
 public class RestaurantRestController {
 
     private final IRestaurantHandler restaurantHandler;
+    private final IDishHandler dishHandler;
 
     @Operation(summary = "Add a new Restaurant")
     @ApiResponses(value = {
@@ -61,5 +65,20 @@ public class RestaurantRestController {
             @Positive @RequestParam("elementsXPage") int elementsXPage
     ){
         return ResponseEntity.ok(restaurantHandler.getAllRestaurants(page, elementsXPage));
+    }
+
+    @Operation(summary = "Get the menu of a restaurant, optionally filtered by category")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Dishes returned", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Restaurant not found", content = @Content)
+    })
+    @GetMapping("/{idRestaurant}/dishes")
+    public ResponseEntity<List<DishResponseDto>> listDishes(
+            @PathVariable("idRestaurant") Long idRestaurant,
+            @RequestParam(name = "idCategory", required = false) Long idCategory,
+            @PositiveOrZero @RequestParam("page") int page,
+            @Positive @RequestParam("elementsXPage") int elementsXPage
+    ) {
+        return ResponseEntity.ok(dishHandler.getDishesByRestaurant(idRestaurant, idCategory, page, elementsXPage));
     }
 }

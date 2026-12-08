@@ -29,4 +29,7 @@ public class DishRequestDto {
 
     @NotBlank(message = "Field 'urlImage' is required")
     private String urlImage;
+
+    @NotNull(message = "Field 'idCategory' is required")
+    private Long idCategory;
 }

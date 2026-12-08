@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -41,5 +43,12 @@ public class DishHandler implements IDishHandler {
     @Override
     public void updateDishState(DishStateRequestDto dishRequestDto, Long idOwner) {
         dishServicePort.updateDishState(dishRequestMapper.toDishState(dishRequestDto), idOwner);
+    }
+
+    @Override
+    public List<DishResponseDto> getDishesByRestaurant(Long idRestaurant, Long idCategory, int page, int elementsXPage) {
+        return dishServicePort.getDishesByRestaurant(idRestaurant, idCategory, page, elementsXPage).stream()
+                .map(dishResponseMapper::toResponseDish)
+                .toList();
     }
 }
