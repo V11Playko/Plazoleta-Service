@@ -1,0 +1,18 @@
+package com.plazoleta.jpa.repository;
+
+import com.plazoleta.jpa.entity.OrderEntity;
+import com.plazoleta.model.order.OrderStateType;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface IOrderRepository extends CrudRepository<OrderEntity, Long> {
+
+    boolean existsByIdClientAndStateIn(Long idClient, List<OrderStateType> states);
+}

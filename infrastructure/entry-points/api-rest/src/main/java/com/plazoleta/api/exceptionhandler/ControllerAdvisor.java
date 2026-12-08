@@ -1,6 +1,8 @@
 package com.plazoleta.api.exceptionhandler;
 
 
+import com.plazoleta.model.exception.ClientHasActiveOrderException;
+import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.DishNotFoundException;
 import com.plazoleta.model.exception.OwnerNotFoundException;
 import com.plazoleta.model.exception.RestaurantNotFoundException;
@@ -82,6 +84,20 @@ public class ControllerAdvisor {
             DishNotFoundException dishNotFoundException) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, DISH_NOT_FOUND_MESSAGE));
+    }
+
+    @ExceptionHandler(ClientHasActiveOrderException.class)
+    public ResponseEntity<Map<String, String>> handleClientHasActiveOrderException(
+            ClientHasActiveOrderException clientHasActiveOrderException) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, CLIENT_HAS_ACTIVE_ORDER_MESSAGE));
+    }
+
+    @ExceptionHandler(DishNotAvailableException.class)
+    public ResponseEntity<Map<String, String>> handleDishNotAvailableException(
+            DishNotAvailableException dishNotAvailableException) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, DISH_NOT_AVAILABLE_MESSAGE));
     }
 
 }

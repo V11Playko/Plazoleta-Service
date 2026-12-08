@@ -13,5 +13,8 @@ public class Constants {
     public static final String DISH_NOT_FOUND_MESSAGE =  "Dish not found";
     public static final String UNAUTHORIZED_MESSAGE = "Unauthorized";
     public static final String FORBIDDEN_MESSAGE = "Forbidden";
+    public static final String ORDER_CREATED_MESSAGE = "Order created successfully";
+    public static final String CLIENT_HAS_ACTIVE_ORDER_MESSAGE = "Client already has an order in progress";
+    public static final String DISH_NOT_AVAILABLE_MESSAGE = "Dish not available in this restaurant";
 
 }
