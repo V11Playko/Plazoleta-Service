@@ -1,19 +1,20 @@
 package com.plazoleta.model.dish;
 
+import com.plazoleta.model.category.Category;
 import com.plazoleta.model.restaurant.Restaurant;
 
 public class Dish {
 
     private Long id;
     private String name;
-    private String category;
+    private Category category;
     private String description;
     private Long price;
     private Restaurant restaurant;
     private String urlImage;
     private boolean active;
 
-    public Dish(Long id, String name, String category, String description, Long price, Restaurant restaurant, String urlImage, boolean active) {
+    public Dish(Long id, String name, Category category, String description, Long price, Restaurant restaurant, String urlImage, boolean active) {
         this.id = id;
         this.name = name;
         this.category = category;
@@ -44,11 +45,11 @@ public class Dish {
         this.name = name;
     }
 
-    public String getCategory() {
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 

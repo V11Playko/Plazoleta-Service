@@ -13,6 +13,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Collections;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -151,17 +154,17 @@ class DishUseCaseTest {
 
     @Test
     void updateDishState_shouldThrowUserIsNotOwnerException_whenUserIsNotOwner() {
-    Dish storedDish = dish();
-    storedDish.getRestaurant().setIdOwner(32L);
-    Dish request = new Dish();
-    request.setId(1L);
-    request.setActive(false);
-    when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
+        Dish storedDish = dish();
+        storedDish.getRestaurant().setIdOwner(32L);
+        Dish request = new Dish();
+        request.setId(1L);
+        request.setActive(false);
+        when(dishPersistencePort.getDishById(1L)).thenReturn(storedDish);
 
-    assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.updateDishState(request, 5L));
+        assertThrows(UserIsNotOwnerException.class, () -> dishUseCase.updateDishState(request, 5L));
 
-    assertTrue(storedDish.isActive());
-    verify(dishPersistencePort, never()).updateDishState(any());
+        assertTrue(storedDish.isActive());
+        verify(dishPersistencePort, never()).updateDishState(any());
     }
 
     @Test
@@ -173,5 +176,33 @@ class DishUseCaseTest {
 
         assertSame(storedDish, result);
         verify(dishPersistencePort).getDishById(1L);
+    }
+
+    @Test
+    void getDishesByRestaurantId_shouldReturnDichesByRestaurant() {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(1L);
+        List<Dish> expected = List.of(dish());
+        when(restaurantPersistencePort.findRestaurantById(1L)).thenReturn(restaurant);
+        when(dishPersistencePort.getDishesCategorizedByRestaurant(1L, 2L, 0, 10)).thenReturn(expected);
+
+        List<Dish> result = dishUseCase.getDishesByRestaurant(1L, 2L, 0, 10);
+
+        assertSame(expected, result);
+        verify(dishPersistencePort).getDishesCategorizedByRestaurant(1L, 2L, 0, 10);
+    }
+
+    @Test
+    void getDishesByRestaurant_shouldWorkWithoutCategory() {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(1L);
+        List<Dish> expected = List.of(dish());
+
+        when(restaurantPersistencePort.findRestaurantById(1L)).thenReturn(restaurant);
+        when(dishPersistencePort.getDishesCategorizedByRestaurant(1L, null, 0, 10)).thenReturn(expected);
+
+        List<Dish> result = dishUseCase.getDishesByRestaurant(1L, null, 0, 10);
+
+        assertSame(expected, result);
     }
 }

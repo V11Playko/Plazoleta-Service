@@ -7,6 +7,8 @@ import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
 import com.plazoleta.usecase.api.IDishServicePort;
 
+import java.util.List;
+
 public class DishUseCase implements IDishServicePort {
 
     private final IDishPersistencePort dishPersistencePort;
@@ -58,5 +60,13 @@ public class DishUseCase implements IDishServicePort {
 
         dish.setActive(dishUpdated.isActive());
         dishPersistencePort.updateDishState(dish);
+    }
+
+    @Override
+    public List<Dish> getDishesByRestaurant(Long restaurantId, Long idCategory, int page, int elementsXpage) {
+        Restaurant restaurant = restaurantPersistencePort.findRestaurantById(restaurantId);
+        List<Dish> dishes = dishPersistencePort.getDishesCategorizedByRestaurant(restaurant.getId(), idCategory, page, elementsXpage);
+
+        return dishes;
     }
 }

@@ -14,6 +14,7 @@ import org.mapstruct.ReportingPolicy;
 public interface IDishRequestMapper {
 
     @Mapping(target = "restaurant.id", source = "idRestaurant")
+    @Mapping(target = "category.id", source = "idCategory")
     Dish toDish(DishRequestDto dishRequestDto);
 
     Dish toDishUpdated(DishModifyRequestDto dishModifyRequestDto);
