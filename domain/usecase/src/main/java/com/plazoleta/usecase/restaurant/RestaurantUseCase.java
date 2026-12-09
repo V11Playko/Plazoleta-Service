@@ -1,8 +1,12 @@
 package com.plazoleta.usecase.restaurant;
 
+import com.plazoleta.model.exception.EmployeeAlreadyAssignedException;
+import com.plazoleta.model.exception.EmployeeNotFoundException;
 import com.plazoleta.model.exception.OwnerNotFoundException;
+import com.plazoleta.model.exception.UserIsNotEmployeeException;
 import com.plazoleta.model.exception.UserIsNotOwnerException;
 import com.plazoleta.model.restaurant.Restaurant;
+import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
 import com.plazoleta.model.user.User;
 import com.plazoleta.model.user.gateways.IUserClientPort;
@@ -14,11 +18,13 @@ public class RestaurantUseCase implements IRestaurantServicePort {
 
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final IUserClientPort userClientPort;
+    private final IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
 
 
-    public RestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort userClientPort) {
+    public RestaurantUseCase(IRestaurantPersistencePort restaurantPersistencePort, IUserClientPort userClientPort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort) {
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.userClientPort = userClientPort;
+        this.restaurantEmployeePersistencePort = restaurantEmployeePersistencePort;
     }
 
 
@@ -36,5 +42,24 @@ public class RestaurantUseCase implements IRestaurantServicePort {
     @Override
     public List<Restaurant> getAllRestaurants(int page, int numberOfElements) {
         return restaurantPersistencePort.getAllRestaurants(page, numberOfElements);
+    }
+
+    @Override
+    public void assignEmployee(Long idRestaurant, Long idEmployee, Long idOwner) {
+        Restaurant restaurant = restaurantPersistencePort.findRestaurantById(idRestaurant);
+        if (!restaurant.getIdOwner().equals(idOwner)) {
+            throw new UserIsNotOwnerException();
+        }
+
+        User employee = userClientPort.findUserById(idEmployee)
+                .orElseThrow(EmployeeNotFoundException::new);
+        if (!"ROLE_EMPLOYEE".equals(employee.getRoleName())) {
+            throw new UserIsNotEmployeeException();
+        }
+
+        if (restaurantEmployeePersistencePort.isEmployeeAssigned(idEmployee)) {
+            throw new EmployeeAlreadyAssignedException();
+        }
+        restaurantEmployeePersistencePort.assignEmployee(idRestaurant, idEmployee);
     }
 }
