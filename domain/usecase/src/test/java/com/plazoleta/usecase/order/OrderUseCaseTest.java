@@ -4,11 +4,13 @@ import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
 import com.plazoleta.model.exception.DishNotAvailableException;
+import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
 import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
+import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +42,9 @@ class OrderUseCaseTest {
 
     @Mock
     private IRestaurantPersistencePort restaurantPersistencePort;
+
+    @Mock
+    private IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
 
     @InjectMocks
     private OrderUseCase orderUseCase;
@@ -123,5 +128,28 @@ class OrderUseCaseTest {
         assertSame(storedRestaurant, order.getRestaurant());
         assertSame(stored, order.getDishes().get(0).getDish());
         verify(orderPersistencePort).createOrder(order);
+    }
+
+    @Test
+    void listOrdersByState_shouldListOrdersOfTheEmployeeRestaurant() {
+        List<Order> orders = List.of(new Order());
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.listOrdersByRestaurantAndState(1L, OrderStateType.PENDIENTE, 0, 10))
+                .thenReturn(orders);
+
+        List<Order> result = orderUseCase.listOrdersByState(OrderStateType.PENDIENTE, 0, 10, 7L);
+
+        assertSame(orders, result);
+    }
+
+    @Test
+    void listOrdersByState_shouldThrow_whenEmployeeDoesNotBelongToAnyRestaurant() {
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L))
+                .thenThrow(new EmployeeNotAssignedToRestaurantException());
+
+        assertThrows(EmployeeNotAssignedToRestaurantException.class,
+                () -> orderUseCase.listOrdersByState(OrderStateType.PENDIENTE, 0, 10, 7L));
+
+        verifyNoInteractions(orderPersistencePort);
     }
 }
