@@ -9,21 +9,25 @@ import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
 import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
+import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
 import com.plazoleta.usecase.api.IOrderServicePort;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class OrderUseCase implements IOrderServicePort {
 
     private final IOrderPersistencePort orderPersistencePort;
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final IDishPersistencePort dishPersistencePort;
+    private final IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
 
-    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort) {
+    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort) {
         this.orderPersistencePort = orderPersistencePort;
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.dishPersistencePort = dishPersistencePort;
+        this.restaurantEmployeePersistencePort = restaurantEmployeePersistencePort;
     }
 
 
@@ -46,5 +50,11 @@ public class OrderUseCase implements IOrderServicePort {
         order.setState(OrderStateType.PENDIENTE);
         order.setDate(LocalDateTime.now());
         orderPersistencePort.createOrder(order);
+    }
+
+    @Override
+    public List<Order> listOrdersByState(OrderStateType orderState, int page, int pageSize, Long idEmployee) {
+        Long idRestaurant = restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(idEmployee);
+        return orderPersistencePort.listOrdersByRestaurantAndState(idRestaurant, orderState, page, pageSize);
     }
 }

@@ -8,6 +8,8 @@ import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -27,5 +29,14 @@ public class OrderJpaAdapter implements IOrderPersistencePort {
     public boolean hasActiveOrder(Long idClient) {
         return orderRepository.existsByIdClientAndStateIn(idClient,
                 List.of(OrderStateType.PENDIENTE, OrderStateType.EN_PREPARACION, OrderStateType.LISTO));
+    }
+
+    @Override
+    public List<Order> listOrdersByRestaurantAndState(Long idRestaurant, OrderStateType orderState, int page, int pageSize) {
+        PageRequest olderFirst = PageRequest.of(page, pageSize, Sort.by("date").ascending());
+        return orderRepository.findByRestaurantIdAndState(idRestaurant, orderState, olderFirst)
+                .getContent().stream()
+                .map(orderEntityMapper::toModel)
+                .toList();
     }
 }

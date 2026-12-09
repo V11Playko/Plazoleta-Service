@@ -2,6 +2,7 @@ package com.plazoleta.jpa.repository;
 
 import com.plazoleta.jpa.entity.OrderEntity;
 import com.plazoleta.model.order.OrderStateType;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -15,4 +16,6 @@ import java.util.Optional;
 public interface IOrderRepository extends CrudRepository<OrderEntity, Long> {
 
     boolean existsByIdClientAndStateIn(Long idClient, List<OrderStateType> states);
+
+    Page<OrderEntity> findByRestaurantIdAndState(Long idRestaurant, OrderStateType state, Pageable pageable);
 }

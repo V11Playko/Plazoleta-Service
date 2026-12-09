@@ -9,4 +9,6 @@ public interface IRestaurantServicePort {
     void createRestaurant(Restaurant restaurant);
 
     List<Restaurant> getAllRestaurants(int page, int numberOfElements);
+
+    void assignEmployee(Long idRestaurant, Long idEmployee, Long idOwner);
 }
