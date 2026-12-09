@@ -16,5 +16,10 @@ public class Constants {
     public static final String ORDER_CREATED_MESSAGE = "Order created successfully";
     public static final String CLIENT_HAS_ACTIVE_ORDER_MESSAGE = "Client already has an order in progress";
     public static final String DISH_NOT_AVAILABLE_MESSAGE = "Dish not available in this restaurant";
+    public static final String EMPLOYEE_NOT_ASSIGNED_MESSAGE = "Employee does not belong to any restaurant";
+    public static final String EMPLOYEE_ASSIGNED_MESSAGE = "Employee assigned successfully";
+    public static final String EMPLOYEE_NOT_FOUND_MESSAGE = "Employee not found";
+    public static final String USER_IS_NOT_EMPLOYEE_MESSAGE = "User is not employee";
+    public static final String EMPLOYEE_ALREADY_ASSIGNED_MESSAGE = "Employee already belongs to a restaurant";
 
 }

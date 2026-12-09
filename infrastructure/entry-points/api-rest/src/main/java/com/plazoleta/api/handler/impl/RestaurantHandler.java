@@ -36,4 +36,9 @@ public class RestaurantHandler implements IRestaurantHandler {
                 .map(restaurantResponseMapper::toListRestaurantResponseDto)
                 .toList();
     }
+
+    @Override
+    public void assignEmployee(Long idRestaurant, Long idEmployee, Long idOwner) {
+        restaurantServicePort.assignEmployee(idRestaurant, idEmployee, idOwner);
+    }
 }

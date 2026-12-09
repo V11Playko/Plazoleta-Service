@@ -3,6 +3,10 @@ package com.plazoleta.api.exceptionhandler;
 
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
 import com.plazoleta.model.exception.DishNotAvailableException;
+import com.plazoleta.model.exception.EmployeeAlreadyAssignedException;
+import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
+import com.plazoleta.model.exception.EmployeeNotFoundException;
+import com.plazoleta.model.exception.UserIsNotEmployeeException;
 import com.plazoleta.model.exception.DishNotFoundException;
 import com.plazoleta.model.exception.OwnerNotFoundException;
 import com.plazoleta.model.exception.RestaurantNotFoundException;
@@ -98,6 +102,34 @@ public class ControllerAdvisor {
             DishNotAvailableException dishNotAvailableException) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, DISH_NOT_AVAILABLE_MESSAGE));
+    }
+
+    @ExceptionHandler(EmployeeNotAssignedToRestaurantException.class)
+    public ResponseEntity<Map<String, String>> handleEmployeeNotAssignedToRestaurantException(
+            EmployeeNotAssignedToRestaurantException employeeNotAssignedToRestaurantException) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, EMPLOYEE_NOT_ASSIGNED_MESSAGE));
+    }
+
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleEmployeeNotFoundException(
+            EmployeeNotFoundException employeeNotFoundException) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, EMPLOYEE_NOT_FOUND_MESSAGE));
+    }
+
+    @ExceptionHandler(UserIsNotEmployeeException.class)
+    public ResponseEntity<Map<String, String>> handleUserIsNotEmployeeException(
+            UserIsNotEmployeeException userIsNotEmployeeException) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, USER_IS_NOT_EMPLOYEE_MESSAGE));
+    }
+
+    @ExceptionHandler(EmployeeAlreadyAssignedException.class)
+    public ResponseEntity<Map<String, String>> handleEmployeeAlreadyAssignedException(
+            EmployeeAlreadyAssignedException employeeAlreadyAssignedException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, EMPLOYEE_ALREADY_ASSIGNED_MESSAGE));
     }
 
 }

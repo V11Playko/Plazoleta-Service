@@ -1,17 +1,22 @@
 package com.plazoleta.api.rest;
 
 import com.plazoleta.api.dto.request.OrderRequestDto;
+import com.plazoleta.api.dto.response.OrderResponseDto;
 import com.plazoleta.api.handler.IOrderHandler;
+import com.plazoleta.model.order.OrderStateType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static com.plazoleta.api.config.Constants.ORDER_CREATED_MESSAGE;
@@ -46,6 +52,20 @@ public class OrderRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 Collections.singletonMap(RESPONSE_MESSAGE_KEY,ORDER_CREATED_MESSAGE)
         );
+    }
+
+    @Operation(summary = "List the orders of the employee's restaurant filtered by state")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Orders returned", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Employee does not belong to any restaurant", content = @Content)
+    })
+    @GetMapping("")
+    public ResponseEntity<List<OrderResponseDto>> listOrdersByState(
+            @RequestParam("state") OrderStateType state,
+            @PositiveOrZero @RequestParam("page") int page,
+            @Positive @RequestParam("elementsXPage") int elementsXPage,
+            Authentication authentication) {
+        return ResponseEntity.ok(orderHandler.listOrdersByState(state, page, elementsXPage, idUserFrom(authentication)));
     }
 
     private Long idUserFrom(Authentication authentication) {
