@@ -17,6 +17,8 @@ spring:
   jackson:
     deserialization:
       accept-float-as-int: false
+    mapper:
+      sort-properties-alphabetically: false
 
 jwt:
   secret: ${KEYSECRET_SECURITY}
