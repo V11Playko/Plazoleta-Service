@@ -11,4 +11,6 @@ public interface IOrderHandler {
     void createOrder(OrderRequestDto orderRequestDto, Long idClient);
 
     List<OrderResponseDto> listOrdersByState(OrderStateType orderState, int page, int pageSize, Long idEmployee);
+
+    OrderResponseDto assignOrder(Long idEmployee, Long idOrder);
 }

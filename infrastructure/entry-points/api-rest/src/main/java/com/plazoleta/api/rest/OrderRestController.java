@@ -17,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -66,6 +68,19 @@ public class OrderRestController {
             @Positive @RequestParam("elementsXPage") int elementsXPage,
             Authentication authentication) {
         return ResponseEntity.ok(orderHandler.listOrdersByState(state, page, elementsXPage, idUserFrom(authentication)));
+    }
+
+    @Operation(summary = "Assign a pending order to the employee and set it in preparation")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Order assigned", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Order belongs to another restaurant", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Order not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Order is already assigned", content = @Content)
+    })
+    @PatchMapping("/{idOrder}/assign")
+    public ResponseEntity<OrderResponseDto> assignOrder(@PathVariable("idOrder") Long idOrder,
+                                                        Authentication authentication) {
+        return ResponseEntity.ok(orderHandler.assignOrder(idUserFrom(authentication), idOrder));
     }
 
     private Long idUserFrom(Authentication authentication) {

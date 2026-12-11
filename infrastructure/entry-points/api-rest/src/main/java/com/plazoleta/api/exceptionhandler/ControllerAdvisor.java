@@ -8,6 +8,7 @@ import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.exception.EmployeeNotFoundException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
 import com.plazoleta.model.exception.OrderNotFoundException;
+import com.plazoleta.model.exception.OrderNotFromRestaurantException;
 import com.plazoleta.model.exception.UserIsNotEmployeeException;
 import com.plazoleta.model.exception.DishNotFoundException;
 import com.plazoleta.model.exception.OwnerNotFoundException;
@@ -146,5 +147,12 @@ public class ControllerAdvisor {
             OrderAlreadyAssignedException orderAlreadyAssignedException) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_ALREADY_ASSIGNED_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderNotFromRestaurantException.class)
+    public ResponseEntity<Map<String, String>> handleOrderNotFromRestaurantException(
+            OrderNotFromRestaurantException orderNotFromRestaurantException) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_FROM_RESTAURANT_MESSAGE));
     }
 }

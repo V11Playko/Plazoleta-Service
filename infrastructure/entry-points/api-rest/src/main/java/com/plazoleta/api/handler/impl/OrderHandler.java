@@ -37,4 +37,9 @@ public class OrderHandler implements IOrderHandler {
                 .map(orderResponseMapper::toResponse)
                 .toList();
     }
+
+    @Override
+    public OrderResponseDto assignOrder(Long idEmployee, Long idOrder) {
+        return orderResponseMapper.toResponse(orderService.assignOrder(idEmployee, idOrder));
+    }
 }
