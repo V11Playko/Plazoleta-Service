@@ -4,6 +4,7 @@ import com.plazoleta.jpa.entity.OrderEntity;
 import com.plazoleta.jpa.mapper.IOrderEntityMapper;
 import com.plazoleta.jpa.repository.IOrderRepository;
 import com.plazoleta.model.dish.Dish;
+import com.plazoleta.model.exception.OrderNotFoundException;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
@@ -39,4 +40,16 @@ public class OrderJpaAdapter implements IOrderPersistencePort {
                 .map(orderEntityMapper::toModel)
                 .toList();
     }
+
+    @Override
+    public Order findOrderById(Long idOrder) {
+        return orderEntityMapper.toModel(orderRepository.findById(idOrder)
+                .orElseThrow(OrderNotFoundException::new));
+    }
+
+    @Override
+    public void updateOrder(Order order) {
+        orderRepository.save(orderEntityMapper.toEntity(order));
+    }
+
 }

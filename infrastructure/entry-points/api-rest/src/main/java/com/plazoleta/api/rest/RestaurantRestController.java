@@ -1,5 +1,6 @@
 package com.plazoleta.api.rest;
 
+import com.plazoleta.api.dto.request.EmployeeAssignRequestDto;
 import com.plazoleta.api.dto.request.RestaurantRequestDto;
 import com.plazoleta.api.dto.response.DishResponseDto;
 import com.plazoleta.api.dto.response.RestaurantForClientResponseDto;
@@ -16,6 +17,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,6 +30,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import static com.plazoleta.api.config.Constants.EMPLOYEE_ASSIGNED_MESSAGE;
 import static com.plazoleta.api.config.Constants.RESPONSE_MESSAGE_KEY;
 import static com.plazoleta.api.config.Constants.RESTAURANT_CREATED_MESSAGE;
 
@@ -65,6 +68,26 @@ public class RestaurantRestController {
             @Positive @RequestParam("elementsXPage") int elementsXPage
     ){
         return ResponseEntity.ok(restaurantHandler.getAllRestaurants(page, elementsXPage));
+    }
+
+    @Operation(summary = "Link an employee to a restaurant of the owner")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Employee linked",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(example = "{\"message\": \"Employee assigned successfully\"}"))),
+            @ApiResponse(responseCode = "400", description = "Restaurant is not the owner's or user is not an employee", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Restaurant or employee not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Employee already linked to a restaurant", content = @Content)
+    })
+    @PostMapping("/{idRestaurant}/employees")
+    public ResponseEntity<Map<String, String>> assignEmployee(
+            @PathVariable("idRestaurant") Long idRestaurant,
+            @RequestBody @Valid EmployeeAssignRequestDto employeeAssignRequestDto,
+            Authentication authentication) {
+        restaurantHandler.assignEmployee(idRestaurant, employeeAssignRequestDto.getIdEmployee(),
+                Long.valueOf(authentication.getName()));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Collections.singletonMap(RESPONSE_MESSAGE_KEY, EMPLOYEE_ASSIGNED_MESSAGE));
     }
 
     @Operation(summary = "Get the menu of a restaurant, optionally filtered by category")

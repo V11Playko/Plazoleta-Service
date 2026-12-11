@@ -14,9 +14,6 @@ public class DishRequestDto {
     @NotBlank(message = "Field 'name' is required")
     private String name;
 
-    @NotBlank(message = "Field 'category' is required")
-    private String category;
-
     @NotBlank(message = "Field 'description' is required")
     private String description;
 

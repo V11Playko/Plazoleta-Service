@@ -4,6 +4,8 @@ import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
 import com.plazoleta.model.exception.DishNotAvailableException;
+import com.plazoleta.model.exception.OrderAlreadyAssignedException;
+import com.plazoleta.model.exception.OrderNotFromRestaurantException;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
@@ -56,5 +58,23 @@ public class OrderUseCase implements IOrderServicePort {
     public List<Order> listOrdersByState(OrderStateType orderState, int page, int pageSize, Long idEmployee) {
         Long idRestaurant = restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(idEmployee);
         return orderPersistencePort.listOrdersByRestaurantAndState(idRestaurant, orderState, page, pageSize);
+    }
+
+    @Override
+    public Order assignOrder(Long idEmployee, Long idOrder) {
+        Long idRestaurant = restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(idEmployee);
+        Order order = orderPersistencePort.findOrderById(idOrder);
+
+        if (!order.getRestaurant().getId().equals(idRestaurant)) {
+            throw new OrderNotFromRestaurantException();
+        }
+        if (order.getIdChef() != null || order.getState() != OrderStateType.PENDIENTE) {
+            throw new OrderAlreadyAssignedException();
+        }
+
+        order.setIdChef(idEmployee);
+        order.setState(OrderStateType.EN_PREPARACION);
+        orderPersistencePort.updateOrder(order);
+        return order;
     }
 }
