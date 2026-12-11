@@ -21,5 +21,7 @@ public class Constants {
     public static final String EMPLOYEE_NOT_FOUND_MESSAGE = "Employee not found";
     public static final String USER_IS_NOT_EMPLOYEE_MESSAGE = "User is not employee";
     public static final String EMPLOYEE_ALREADY_ASSIGNED_MESSAGE = "Employee already belongs to a restaurant";
+    public static final String ORDER_NOT_FOUND_MESSAGE = "Order not found";
+    public static final String ORDER_ALREADY_ASSIGNED_MESSAGE = "Order already belongs to a restaurant";
 
 }

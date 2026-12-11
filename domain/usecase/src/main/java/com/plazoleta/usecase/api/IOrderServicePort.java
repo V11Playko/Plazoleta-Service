@@ -10,4 +10,5 @@ public interface IOrderServicePort {
 
     void createOrder(Order order);
     List<Order> listOrdersByState(OrderStateType orderState, int page, int pageSize, Long idEmployee);
+    Order assignOrder(Long idEmployee, Long idOrder);
 }
