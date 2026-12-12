@@ -2,6 +2,10 @@ package com.plazoleta.api.exceptionhandler;
 
 
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
+import com.plazoleta.model.exception.ClientNotFoundException;
+import com.plazoleta.model.exception.MessagingServiceUnavailableException;
+import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
+import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.EmployeeAlreadyAssignedException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
@@ -154,5 +158,33 @@ public class ControllerAdvisor {
             OrderNotFromRestaurantException orderNotFromRestaurantException) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_FROM_RESTAURANT_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderNotAssignedToEmployeeException.class)
+    public ResponseEntity<Map<String, String>> handleOrderNotAssignedToEmployeeException(
+            OrderNotAssignedToEmployeeException orderNotAssignedToEmployeeException) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_ASSIGNED_TO_EMPLOYEE_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderNotInPreparationException.class)
+    public ResponseEntity<Map<String, String>> handleOrderNotInPreparationException(
+            OrderNotInPreparationException orderNotInPreparationException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_IN_PREPARATION_MESSAGE));
+    }
+
+    @ExceptionHandler(ClientNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleClientNotFoundException(
+            ClientNotFoundException clientNotFoundException) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, CLIENT_NOT_FOUND_MESSAGE));
+    }
+
+    @ExceptionHandler(MessagingServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleMessagingServiceUnavailableException(
+            MessagingServiceUnavailableException messagingServiceUnavailableException) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, MESSAGING_SERVICE_UNAVAILABLE_MESSAGE));
     }
 }

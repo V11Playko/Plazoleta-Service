@@ -83,6 +83,20 @@ public class OrderRestController {
         return ResponseEntity.ok(orderHandler.assignOrder(idUserFrom(authentication), idOrder));
     }
 
+    @Operation(summary = "Mark an order in preparation as ready and notify the client by SMS")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Order ready, client notified", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Order is not assigned to this employee", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Order or client not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Order is not in preparation", content = @Content),
+            @ApiResponse(responseCode = "503", description = "Messaging or user service unavailable", content = @Content)
+    })
+    @PatchMapping("/{idOrder}/ready")
+    public ResponseEntity<OrderResponseDto> markOrderReady(@PathVariable("idOrder") Long idOrder,
+                                                           Authentication authentication) {
+        return ResponseEntity.ok(orderHandler.markOrderReady(idUserFrom(authentication), idOrder));
+    }
+
     private Long idUserFrom(Authentication authentication) {
         return Long.valueOf(authentication.getName());
     }
