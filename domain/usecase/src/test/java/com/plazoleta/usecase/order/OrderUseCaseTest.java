@@ -7,7 +7,9 @@ import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.MessagingServiceUnavailableException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
+import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
+import com.plazoleta.model.exception.OrderNotReadyException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
 import com.plazoleta.model.exception.OrderNotFoundException;
@@ -335,5 +337,101 @@ class OrderUseCaseTest {
         doThrow(new MessagingServiceUnavailableException()).when(smsNotificationPort).sendSms(any(), any());
 
         assertThrows(MessagingServiceUnavailableException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+    }
+
+    private Order readyOrder(Long idRestaurant, String pin) {
+        Order order = storedOrder(idRestaurant, OrderStateType.LISTO, 8L);
+        order.setPin(pin);
+        return order;
+    }
+
+    @Test
+    void deliverOrder_shouldSetDeliveredState_whenPinMatches() {
+        Order order = readyOrder(1L, "123456");
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        Order result = orderUseCase.deliverOrder(7L, 20L, "123456");
+
+        assertSame(order, result);
+        assertEquals(OrderStateType.ENTREGADO, result.getState());
+        verify(orderPersistencePort).updateOrder(order);
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenPinDoesNotMatch() {
+        Order order = readyOrder(1L, "123456");
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(InvalidPinException.class, () -> orderUseCase.deliverOrder(7L, 20L, "654321"));
+
+        assertEquals(OrderStateType.LISTO, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenPinIsNull() {
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(readyOrder(1L, "123456"));
+
+        assertThrows(InvalidPinException.class, () -> orderUseCase.deliverOrder(7L, 20L, null));
+
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenOrderBelongsToAnotherRestaurant() {
+        Order order = readyOrder(2L, "123456");
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(OrderNotFromRestaurantException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+
+        assertEquals(OrderStateType.LISTO, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenOrderIsNotReady() {
+        Order order = storedOrder(1L, OrderStateType.EN_PREPARACION, 8L);
+        order.setPin("123456");
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(OrderNotReadyException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenOrderIsAlreadyDelivered() {
+        Order order = storedOrder(1L, OrderStateType.ENTREGADO, 8L);
+        order.setPin("123456");
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(OrderNotReadyException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+
+        assertEquals(OrderStateType.ENTREGADO, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenOrderDoesNotExist() {
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenThrow(new OrderNotFoundException());
+
+        assertThrows(OrderNotFoundException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenEmployeeDoesNotBelongToAnyRestaurant() {
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L))
+                .thenThrow(new EmployeeNotAssignedToRestaurantException());
+
+        assertThrows(EmployeeNotAssignedToRestaurantException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+
+        verifyNoInteractions(orderPersistencePort);
     }
 }

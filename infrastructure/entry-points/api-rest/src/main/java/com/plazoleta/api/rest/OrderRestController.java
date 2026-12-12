@@ -1,5 +1,6 @@
 package com.plazoleta.api.rest;
 
+import com.plazoleta.api.dto.request.DeliverOrderRequestDto;
 import com.plazoleta.api.dto.request.OrderRequestDto;
 import com.plazoleta.api.dto.response.OrderResponseDto;
 import com.plazoleta.api.handler.IOrderHandler;
@@ -95,6 +96,21 @@ public class OrderRestController {
     public ResponseEntity<OrderResponseDto> markOrderReady(@PathVariable("idOrder") Long idOrder,
                                                            Authentication authentication) {
         return ResponseEntity.ok(orderHandler.markOrderReady(idUserFrom(authentication), idOrder));
+    }
+
+    @Operation(summary = "Mark a ready order as delivered after validating the client's PIN")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Order delivered", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid or incorrect PIN", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Order belongs to another restaurant", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Order not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Order is not ready", content = @Content)
+    })
+    @PatchMapping("/{idOrder}/deliver")
+    public ResponseEntity<OrderResponseDto> deliverOrder(@PathVariable("idOrder") Long idOrder,
+                                                         @Valid @RequestBody DeliverOrderRequestDto deliverOrderRequestDto,
+                                                         Authentication authentication) {
+        return ResponseEntity.ok(orderHandler.deliverOrder(idUserFrom(authentication), idOrder, deliverOrderRequestDto.getPin()));
     }
 
     private Long idUserFrom(Authentication authentication) {

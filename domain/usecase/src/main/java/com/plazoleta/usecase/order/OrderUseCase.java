@@ -5,10 +5,12 @@ import com.plazoleta.model.dish.gateways.IDishPersistencePort;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
 import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.DishNotAvailableException;
+import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.OrderNotFromRestaurantException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
+import com.plazoleta.model.exception.OrderNotReadyException;
 import com.plazoleta.model.notification.gateways.ISmsNotificationPort;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
@@ -112,6 +114,26 @@ public class OrderUseCase implements IOrderServicePort {
 
         smsNotificationPort.sendSms(client.getPhone(),
                 "Plazoleta: su pedido #" + order.getId() + " esta listo. Use el PIN " + pin + " para reclamarlo.");
+        return order;
+    }
+
+    @Override
+    public Order deliverOrder(Long idEmployee, Long idOrder, String pin) {
+        Long idRestaurant = restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(idEmployee);
+        Order order = orderPersistencePort.findOrderById(idOrder);
+
+        if (!order.getRestaurant().getId().equals(idRestaurant)) {
+            throw new OrderNotFromRestaurantException();
+        }
+        if (order.getState() != OrderStateType.LISTO) {
+            throw new OrderNotReadyException();
+        }
+        if (pin == null || !pin.equals(order.getPin())) {
+            throw new InvalidPinException();
+        }
+
+        order.setState(OrderStateType.ENTREGADO);
+        orderPersistencePort.updateOrder(order);
         return order;
     }
 

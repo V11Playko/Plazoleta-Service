@@ -47,4 +47,9 @@ public class OrderHandler implements IOrderHandler {
     public OrderResponseDto markOrderReady(Long idEmployee, Long idOrder) {
         return orderResponseMapper.toResponse(orderService.markOrderReady(idEmployee, idOrder));
     }
+
+    @Override
+    public OrderResponseDto deliverOrder(Long idEmployee, Long idOrder, String pin) {
+        return orderResponseMapper.toResponse(orderService.deliverOrder(idEmployee, idOrder, pin));
+    }
 }

@@ -6,6 +6,8 @@ import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.MessagingServiceUnavailableException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
+import com.plazoleta.model.exception.OrderNotReadyException;
+import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.EmployeeAlreadyAssignedException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
@@ -172,6 +174,20 @@ public class ControllerAdvisor {
             OrderNotInPreparationException orderNotInPreparationException) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_IN_PREPARATION_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderNotReadyException.class)
+    public ResponseEntity<Map<String, String>> handleOrderNotReadyException(
+            OrderNotReadyException orderNotReadyException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_READY_MESSAGE));
+    }
+
+    @ExceptionHandler(InvalidPinException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidPinException(
+            InvalidPinException invalidPinException) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, INVALID_PIN_MESSAGE));
     }
 
     @ExceptionHandler(ClientNotFoundException.class)

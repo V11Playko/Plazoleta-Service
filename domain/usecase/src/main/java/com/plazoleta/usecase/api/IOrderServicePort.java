@@ -12,4 +12,5 @@ public interface IOrderServicePort {
     List<Order> listOrdersByState(OrderStateType orderState, int page, int pageSize, Long idEmployee);
     Order assignOrder(Long idEmployee, Long idOrder);
     Order markOrderReady(Long idEmployee, Long idOrder);
+    Order deliverOrder(Long idEmployee, Long idOrder, String pin);
 }
