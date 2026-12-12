@@ -5,6 +5,7 @@ public class User {
     private Long id;
     private String name;
     private String email;
+    private String phone;
     private String roleName;
 
     public User(Long id, String name, String email, String roleName) {
@@ -32,6 +33,14 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public Long getId() {

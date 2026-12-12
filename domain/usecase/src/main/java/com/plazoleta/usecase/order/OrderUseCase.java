@@ -3,9 +3,13 @@ package com.plazoleta.usecase.order;
 import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
+import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
+import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.OrderNotFromRestaurantException;
+import com.plazoleta.model.exception.OrderNotInPreparationException;
+import com.plazoleta.model.notification.gateways.ISmsNotificationPort;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
@@ -13,23 +17,33 @@ import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
+import com.plazoleta.model.user.User;
+import com.plazoleta.model.user.gateways.IUserClientPort;
 import com.plazoleta.usecase.api.IOrderServicePort;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderUseCase implements IOrderServicePort {
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int PIN_BOUND = 1_000_000;
+
     private final IOrderPersistencePort orderPersistencePort;
     private final IRestaurantPersistencePort restaurantPersistencePort;
     private final IDishPersistencePort dishPersistencePort;
     private final IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
+    private final IUserClientPort userClientPort;
+    private final ISmsNotificationPort smsNotificationPort;
 
-    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort) {
+    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort, IUserClientPort userClientPort, ISmsNotificationPort smsNotificationPort) {
         this.orderPersistencePort = orderPersistencePort;
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.dishPersistencePort = dishPersistencePort;
         this.restaurantEmployeePersistencePort = restaurantEmployeePersistencePort;
+        this.userClientPort = userClientPort;
+        this.smsNotificationPort = smsNotificationPort;
     }
 
 
@@ -76,5 +90,32 @@ public class OrderUseCase implements IOrderServicePort {
         order.setState(OrderStateType.EN_PREPARACION);
         orderPersistencePort.updateOrder(order);
         return order;
+    }
+
+    @Override
+    public Order markOrderReady(Long idEmployee, Long idOrder) {
+        Order order = orderPersistencePort.findOrderById(idOrder);
+
+        if (!idEmployee.equals(order.getIdChef())) {
+            throw new OrderNotAssignedToEmployeeException();
+        }
+        if (order.getState() != OrderStateType.EN_PREPARACION) {
+            throw new OrderNotInPreparationException();
+        }
+        User client = userClientPort.findUserById(order.getIdClient())
+                .orElseThrow(ClientNotFoundException::new);
+
+        String pin = generatePin();
+        order.setPin(pin);
+        order.setState(OrderStateType.LISTO);
+        orderPersistencePort.updateOrder(order);
+
+        smsNotificationPort.sendSms(client.getPhone(),
+                "Plazoleta: su pedido #" + order.getId() + " esta listo. Use el PIN " + pin + " para reclamarlo.");
+        return order;
+    }
+
+    private String generatePin() {
+        return String.format("%06d", SECURE_RANDOM.nextInt(PIN_BOUND));
     }
 }

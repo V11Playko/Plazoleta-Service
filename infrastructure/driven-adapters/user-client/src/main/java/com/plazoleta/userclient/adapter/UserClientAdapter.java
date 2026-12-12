@@ -22,7 +22,9 @@ public class UserClientAdapter implements IUserClientPort {
     public Optional<User> findUserById(Long id) {
         try {
             UserClientResponse response = userServiceClient.getUserById(id);
-            return Optional.of(new User(response.getId(), response.getName(), response.getEmail(), response.getRole().getName()));
+            User user = new User(response.getId(), response.getName(), response.getEmail(), response.getRole().getName());
+            user.setPhone(response.getPhone());
+            return Optional.of(user);
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
         } catch (ResourceAccessException e) {
