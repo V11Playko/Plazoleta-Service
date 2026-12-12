@@ -13,4 +13,5 @@ public interface IOrderServicePort {
     Order assignOrder(Long idEmployee, Long idOrder);
     Order markOrderReady(Long idEmployee, Long idOrder);
     Order deliverOrder(Long idEmployee, Long idOrder, String pin);
+    Order cancelOrder(Long idClient, Long idOrder);
 }
