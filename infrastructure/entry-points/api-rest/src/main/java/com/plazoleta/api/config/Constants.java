@@ -28,6 +28,8 @@ public class Constants {
     public static final String ORDER_NOT_IN_PREPARATION_MESSAGE = "Only orders in preparation can be marked as ready";
     public static final String ORDER_NOT_READY_MESSAGE = "Only orders that are ready can be delivered";
     public static final String INVALID_PIN_MESSAGE = "The PIN is incorrect";
+    public static final String ORDER_NOT_FROM_CLIENT_MESSAGE = "You can only cancel your own orders";
+    public static final String ORDER_CANNOT_BE_CANCELLED_MESSAGE = "Sorry, your order is already in preparation and cannot be canceled";
     public static final String CLIENT_NOT_FOUND_MESSAGE = "Client not found";
     public static final String MESSAGING_SERVICE_UNAVAILABLE_MESSAGE = "Messaging service unavailable. The client could not be notified.";
 

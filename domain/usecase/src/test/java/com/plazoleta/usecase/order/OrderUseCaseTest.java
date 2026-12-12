@@ -10,6 +10,8 @@ import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.OrderNotReadyException;
+import com.plazoleta.model.exception.OrderNotFromClientException;
+import com.plazoleta.model.exception.OrderCannotBeCancelledException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
 import com.plazoleta.model.exception.OrderNotFoundException;
@@ -433,5 +435,64 @@ class OrderUseCaseTest {
         assertThrows(EmployeeNotAssignedToRestaurantException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
 
         verifyNoInteractions(orderPersistencePort);
+    }
+
+    private Order clientOrder(Long idClient, OrderStateType state) {
+        Order order = storedOrder(1L, state, null);
+        order.setIdClient(idClient);
+        return order;
+    }
+
+    @Test
+    void cancelOrder_shouldSetCancelledState_whenOrderIsPendingAndBelongsToTheClient() {
+        Order order = clientOrder(5L, OrderStateType.PENDIENTE);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        Order result = orderUseCase.cancelOrder(5L, 20L);
+
+        assertSame(order, result);
+        assertEquals(OrderStateType.CANCELADO, result.getState());
+        verify(orderPersistencePort).updateOrder(order);
+    }
+
+    @Test
+    void cancelOrder_shouldThrow_whenOrderBelongsToAnotherClient() {
+        Order order = clientOrder(6L, OrderStateType.PENDIENTE);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(OrderNotFromClientException.class, () -> orderUseCase.cancelOrder(5L, 20L));
+
+        assertEquals(OrderStateType.PENDIENTE, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void cancelOrder_shouldCheckOwnershipBeforeState() {
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(clientOrder(6L, OrderStateType.EN_PREPARACION));
+
+        assertThrows(OrderNotFromClientException.class, () -> orderUseCase.cancelOrder(5L, 20L));
+    }
+
+    @Test
+    void cancelOrder_shouldThrow_forEveryStateDifferentFromPending() {
+        for (OrderStateType state : List.of(OrderStateType.EN_PREPARACION, OrderStateType.LISTO,
+                OrderStateType.ENTREGADO, OrderStateType.CANCELADO)) {
+            Order order = clientOrder(5L, state);
+            when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+            assertThrows(OrderCannotBeCancelledException.class, () -> orderUseCase.cancelOrder(5L, 20L));
+
+            assertEquals(state, order.getState());
+        }
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void cancelOrder_shouldThrow_whenOrderDoesNotExist() {
+        when(orderPersistencePort.findOrderById(20L)).thenThrow(new OrderNotFoundException());
+
+        assertThrows(OrderNotFoundException.class, () -> orderUseCase.cancelOrder(5L, 20L));
+
+        verify(orderPersistencePort, never()).updateOrder(any());
     }
 }

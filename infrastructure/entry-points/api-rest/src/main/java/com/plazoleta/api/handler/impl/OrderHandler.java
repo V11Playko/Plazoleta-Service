@@ -52,4 +52,9 @@ public class OrderHandler implements IOrderHandler {
     public OrderResponseDto deliverOrder(Long idEmployee, Long idOrder, String pin) {
         return orderResponseMapper.toResponse(orderService.deliverOrder(idEmployee, idOrder, pin));
     }
+
+    @Override
+    public OrderResponseDto cancelOrder(Long idClient, Long idOrder) {
+        return orderResponseMapper.toResponse(orderService.cancelOrder(idClient, idOrder));
+    }
 }

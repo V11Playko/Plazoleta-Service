@@ -113,6 +113,19 @@ public class OrderRestController {
         return ResponseEntity.ok(orderHandler.deliverOrder(idUserFrom(authentication), idOrder, deliverOrderRequestDto.getPin()));
     }
 
+    @Operation(summary = "Cancel a pending order of the authenticated client")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Order cancelled", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Order belongs to another client", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Order not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Order is no longer pending", content = @Content)
+    })
+    @PatchMapping("/{idOrder}/cancel")
+    public ResponseEntity<OrderResponseDto> cancelOrder(@PathVariable("idOrder") Long idOrder,
+                                                        Authentication authentication) {
+        return ResponseEntity.ok(orderHandler.cancelOrder(idUserFrom(authentication), idOrder));
+    }
+
     private Long idUserFrom(Authentication authentication) {
         return Long.valueOf(authentication.getName());
     }

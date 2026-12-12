@@ -7,6 +7,8 @@ import com.plazoleta.model.exception.MessagingServiceUnavailableException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.OrderNotReadyException;
+import com.plazoleta.model.exception.OrderNotFromClientException;
+import com.plazoleta.model.exception.OrderCannotBeCancelledException;
 import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.EmployeeAlreadyAssignedException;
@@ -188,6 +190,20 @@ public class ControllerAdvisor {
             InvalidPinException invalidPinException) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, INVALID_PIN_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderNotFromClientException.class)
+    public ResponseEntity<Map<String, String>> handleOrderNotFromClientException(
+            OrderNotFromClientException orderNotFromClientException) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_NOT_FROM_CLIENT_MESSAGE));
+    }
+
+    @ExceptionHandler(OrderCannotBeCancelledException.class)
+    public ResponseEntity<Map<String, String>> handleOrderCannotBeCancelledException(
+            OrderCannotBeCancelledException orderCannotBeCancelledException) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, ORDER_CANNOT_BE_CANCELLED_MESSAGE));
     }
 
     @ExceptionHandler(ClientNotFoundException.class)
