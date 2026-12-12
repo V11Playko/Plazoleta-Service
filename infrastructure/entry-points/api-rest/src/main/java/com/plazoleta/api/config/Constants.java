@@ -24,5 +24,9 @@ public class Constants {
     public static final String ORDER_NOT_FOUND_MESSAGE = "Order not found";
     public static final String ORDER_ALREADY_ASSIGNED_MESSAGE = "Order is already assigned";
     public static final String ORDER_NOT_FROM_RESTAURANT_MESSAGE = "Order belongs to another restaurant";
+    public static final String ORDER_NOT_ASSIGNED_TO_EMPLOYEE_MESSAGE = "Order is not assigned to this employee";
+    public static final String ORDER_NOT_IN_PREPARATION_MESSAGE = "Only orders in preparation can be marked as ready";
+    public static final String CLIENT_NOT_FOUND_MESSAGE = "Client not found";
+    public static final String MESSAGING_SERVICE_UNAVAILABLE_MESSAGE = "Messaging service unavailable. The client could not be notified.";
 
 }

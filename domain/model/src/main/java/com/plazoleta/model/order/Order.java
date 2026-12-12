@@ -12,6 +12,7 @@ public class Order {
     private Long idClient;
     private OrderStateType state;
     private Long idChef;
+    private String pin;
     private Restaurant restaurant;
     private List<OrderDish> dishes;
 
@@ -66,6 +67,14 @@ public class Order {
 
     public void setIdChef(Long idChef) {
         this.idChef = idChef;
+    }
+
+    public String getPin() {
+        return pin;
+    }
+
+    public void setPin(String pin) {
+        this.pin = pin;
     }
 
     public Restaurant getRestaurant() {

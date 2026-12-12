@@ -47,6 +47,8 @@ public class OrderEntity {
 
     private Long idChef;
 
+    private String pin;
+
     @ManyToOne
     @JoinColumn(name = "id_restaurant")
     private RestaurantEntity restaurant;

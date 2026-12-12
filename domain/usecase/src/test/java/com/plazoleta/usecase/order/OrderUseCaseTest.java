@@ -3,11 +3,16 @@ package com.plazoleta.usecase.order;
 import com.plazoleta.model.dish.Dish;
 import com.plazoleta.model.dish.gateways.IDishPersistencePort;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
+import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.DishNotAvailableException;
+import com.plazoleta.model.exception.MessagingServiceUnavailableException;
+import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
+import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
 import com.plazoleta.model.exception.OrderNotFoundException;
 import com.plazoleta.model.exception.OrderNotFromRestaurantException;
+import com.plazoleta.model.notification.gateways.ISmsNotificationPort;
 import com.plazoleta.model.order.Order;
 import com.plazoleta.model.order.OrderStateType;
 import com.plazoleta.model.order.gateway.IOrderPersistencePort;
@@ -15,20 +20,26 @@ import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
+import com.plazoleta.model.user.User;
+import com.plazoleta.model.user.gateways.IUserClientPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -49,6 +60,12 @@ class OrderUseCaseTest {
 
     @Mock
     private IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
+
+    @Mock
+    private IUserClientPort userClientPort;
+
+    @Mock
+    private ISmsNotificationPort smsNotificationPort;
 
     @InjectMocks
     private OrderUseCase orderUseCase;
@@ -235,5 +252,88 @@ class OrderUseCaseTest {
         assertThrows(EmployeeNotAssignedToRestaurantException.class, () -> orderUseCase.assignOrder(7L, 20L));
 
         verifyNoInteractions(orderPersistencePort);
+    }
+
+    private Order orderInPreparation(Long idChef) {
+        Order order = storedOrder(1L, OrderStateType.EN_PREPARACION, idChef);
+        order.setIdClient(5L);
+        return order;
+    }
+
+    private User clientWithPhone() {
+        User client = new User();
+        client.setId(5L);
+        client.setPhone("3001234567");
+        return client;
+    }
+
+    @Test
+    void markOrderReady_shouldSetPinAndReadyStateAndNotifyTheClient() {
+        Order order = orderInPreparation(7L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithPhone()));
+
+        Order result = orderUseCase.markOrderReady(7L, 20L);
+
+        assertSame(order, result);
+        assertEquals(OrderStateType.LISTO, result.getState());
+        assertTrue(result.getPin().matches("\\d{6}"));
+        verify(orderPersistencePort).updateOrder(order);
+        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
+        verify(smsNotificationPort).sendSms(org.mockito.ArgumentMatchers.eq("3001234567"), message.capture());
+        assertTrue(message.getValue().contains(result.getPin()));
+    }
+
+    @Test
+    void markOrderReady_shouldThrow_whenOrderIsAssignedToAnotherEmployee() {
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(orderInPreparation(8L));
+
+        assertThrows(OrderNotAssignedToEmployeeException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+
+        verify(orderPersistencePort, never()).updateOrder(any());
+        verifyNoInteractions(smsNotificationPort);
+    }
+
+    @Test
+    void markOrderReady_shouldThrow_whenOrderHasNoEmployeeAssigned() {
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(orderInPreparation(null));
+
+        assertThrows(OrderNotAssignedToEmployeeException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+
+        verifyNoInteractions(smsNotificationPort);
+    }
+
+    @Test
+    void markOrderReady_shouldThrow_whenOrderIsNotInPreparation() {
+        Order order = storedOrder(1L, OrderStateType.PENDIENTE, 7L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+
+        assertThrows(OrderNotInPreparationException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+
+        assertNull(order.getPin());
+        verify(orderPersistencePort, never()).updateOrder(any());
+        verifyNoInteractions(smsNotificationPort);
+    }
+
+    @Test
+    void markOrderReady_shouldThrow_whenClientDoesNotExist() {
+        Order order = orderInPreparation(7L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.empty());
+
+        assertThrows(ClientNotFoundException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+
+        assertEquals(OrderStateType.EN_PREPARACION, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void markOrderReady_shouldPropagateTheFailure_whenTheSmsCannotBeSent() {
+        Order order = orderInPreparation(7L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithPhone()));
+        doThrow(new MessagingServiceUnavailableException()).when(smsNotificationPort).sendSms(any(), any());
+
+        assertThrows(MessagingServiceUnavailableException.class, () -> orderUseCase.markOrderReady(7L, 20L));
     }
 }
