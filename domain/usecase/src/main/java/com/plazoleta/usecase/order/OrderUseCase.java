@@ -7,7 +7,9 @@ import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.DishNotAvailableException;
 import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
+import com.plazoleta.model.exception.OrderCannotBeCancelledException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
+import com.plazoleta.model.exception.OrderNotFromClientException;
 import com.plazoleta.model.exception.OrderNotFromRestaurantException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.OrderNotReadyException;
@@ -133,6 +135,22 @@ public class OrderUseCase implements IOrderServicePort {
         }
 
         order.setState(OrderStateType.ENTREGADO);
+        orderPersistencePort.updateOrder(order);
+        return order;
+    }
+
+    @Override
+    public Order cancelOrder(Long idClient, Long idOrder) {
+        Order order = orderPersistencePort.findOrderById(idOrder);
+
+        if (!idClient.equals(order.getIdClient())) {
+            throw new OrderNotFromClientException();
+        }
+        if (order.getState() != OrderStateType.PENDIENTE) {
+            throw new OrderCannotBeCancelledException();
+        }
+
+        order.setState(OrderStateType.CANCELADO);
         orderPersistencePort.updateOrder(order);
         return order;
     }

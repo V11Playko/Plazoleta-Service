@@ -17,4 +17,6 @@ public interface IOrderHandler {
     OrderResponseDto markOrderReady(Long idEmployee, Long idOrder);
 
     OrderResponseDto deliverOrder(Long idEmployee, Long idOrder, String pin);
+
+    OrderResponseDto cancelOrder(Long idClient, Long idOrder);
 }

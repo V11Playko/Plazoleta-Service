@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/assign").hasAuthority("ROLE_EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/ready").hasAuthority("ROLE_EMPLOYEE")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/deliver").hasAuthority("ROLE_EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/cancel").hasAuthority("ROLE_CLIENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/restaurants").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/restaurants/*/employees").hasAuthority("ROLE_OWNER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/dishes").hasAuthority("ROLE_OWNER")
