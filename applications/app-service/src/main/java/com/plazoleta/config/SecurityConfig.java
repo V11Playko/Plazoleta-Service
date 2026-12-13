@@ -2,6 +2,7 @@ package com.plazoleta.config;
 
 import com.plazoleta.api.config.JwtAccessDeniedHandler;
 import com.plazoleta.api.config.JwtAuthenticationEntryPoint;
+import com.plazoleta.model.user.RolesEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -35,18 +36,19 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/v3/**", "/swagger-ui/**", "/actuator/health/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants/*/dishes").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/orders").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/orders").hasAuthority("ROLE_EMPLOYEE")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/assign").hasAuthority("ROLE_EMPLOYEE")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/ready").hasAuthority("ROLE_EMPLOYEE")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/deliver").hasAuthority("ROLE_EMPLOYEE")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/cancel").hasAuthority("ROLE_CLIENT")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/restaurants").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/restaurants/*/employees").hasAuthority("ROLE_OWNER")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/dishes").hasAuthority("ROLE_OWNER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/dishes/**").hasAuthority("ROLE_OWNER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants").hasAuthority(RolesEnum.ROLE_CLIENT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants/*/dishes").hasAuthority(RolesEnum.ROLE_CLIENT.name())
+                        .requestMatchers(HttpMethod.POST, "/api/v1/orders").hasAuthority(RolesEnum.ROLE_CLIENT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/v1/orders").hasAuthority(RolesEnum.ROLE_EMPLOYEE.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/assign").hasAuthority(RolesEnum.ROLE_EMPLOYEE.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/ready").hasAuthority(RolesEnum.ROLE_EMPLOYEE.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/deliver").hasAuthority(RolesEnum.ROLE_EMPLOYEE.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/orders/*/cancel").hasAuthority(RolesEnum.ROLE_CLIENT.name())
+                        .requestMatchers(HttpMethod.GET, "/api/v1/restaurants/*/efficiency").hasAuthority(RolesEnum.ROLE_OWNER.name())
+                        .requestMatchers(HttpMethod.POST, "/api/v1/restaurants").hasAuthority(RolesEnum.ROLE_ADMIN.name())
+                        .requestMatchers(HttpMethod.POST, "/api/v1/restaurants/*/employees").hasAuthority(RolesEnum.ROLE_OWNER.name())
+                        .requestMatchers(HttpMethod.POST, "/api/v1/dishes").hasAuthority(RolesEnum.ROLE_OWNER.name())
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/dishes/**").hasAuthority(RolesEnum.ROLE_OWNER.name())
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint)
