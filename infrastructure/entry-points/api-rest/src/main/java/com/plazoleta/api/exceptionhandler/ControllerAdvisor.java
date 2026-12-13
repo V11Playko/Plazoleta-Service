@@ -4,6 +4,7 @@ package com.plazoleta.api.exceptionhandler;
 import com.plazoleta.model.exception.ClientHasActiveOrderException;
 import com.plazoleta.model.exception.ClientNotFoundException;
 import com.plazoleta.model.exception.MessagingServiceUnavailableException;
+import com.plazoleta.model.exception.TraceabilityServiceUnavailableException;
 import com.plazoleta.model.exception.OrderNotAssignedToEmployeeException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.OrderNotReadyException;
@@ -211,6 +212,13 @@ public class ControllerAdvisor {
             ClientNotFoundException clientNotFoundException) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, CLIENT_NOT_FOUND_MESSAGE));
+    }
+
+    @ExceptionHandler(TraceabilityServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleTraceabilityServiceUnavailableException(
+            TraceabilityServiceUnavailableException traceabilityServiceUnavailableException) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Collections.singletonMap(RESPONSE_ERROR_MESSAGE_KEY, TRACEABILITY_SERVICE_UNAVAILABLE_MESSAGE));
     }
 
     @ExceptionHandler(MessagingServiceUnavailableException.class)

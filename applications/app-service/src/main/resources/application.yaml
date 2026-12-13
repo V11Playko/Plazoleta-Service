@@ -28,6 +28,8 @@ services:
     url: ${USER_SERVICE_URL:http://localhost:8091}
   messaging:
     url: ${MESSAGING_SERVICE_URL:http://localhost:8093}
+  traceability:
+    url: ${TRACEABILITY_SERVICE_URL:http://localhost:8094}
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"

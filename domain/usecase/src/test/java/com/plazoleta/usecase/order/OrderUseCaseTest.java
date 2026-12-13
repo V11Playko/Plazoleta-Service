@@ -11,6 +11,7 @@ import com.plazoleta.model.exception.InvalidPinException;
 import com.plazoleta.model.exception.OrderNotInPreparationException;
 import com.plazoleta.model.exception.OrderNotReadyException;
 import com.plazoleta.model.exception.OrderNotFromClientException;
+import com.plazoleta.model.exception.TraceabilityServiceUnavailableException;
 import com.plazoleta.model.exception.OrderCannotBeCancelledException;
 import com.plazoleta.model.exception.EmployeeNotAssignedToRestaurantException;
 import com.plazoleta.model.exception.OrderAlreadyAssignedException;
@@ -24,7 +25,10 @@ import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
+import com.plazoleta.model.traceability.OrderTrace;
+import com.plazoleta.model.traceability.gateways.ITraceabilityPort;
 import com.plazoleta.model.user.User;
+import com.plazoleta.model.user.gateways.IAuthenticatedUserPort;
 import com.plazoleta.model.user.gateways.IUserClientPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,6 +74,12 @@ class OrderUseCaseTest {
 
     @Mock
     private ISmsNotificationPort smsNotificationPort;
+
+    @Mock
+    private ITraceabilityPort traceabilityPort;
+
+    @Mock
+    private IAuthenticatedUserPort authenticatedUserPort;
 
     @InjectMocks
     private OrderUseCase orderUseCase;
@@ -145,8 +155,17 @@ class OrderUseCaseTest {
 
         when(restaurantPersistencePort.findRestaurantById(1L)).thenReturn(storedRestaurant);
         when(dishPersistencePort.getDishById(10L)).thenReturn(stored);
+        when(authenticatedUserPort.getEmail()).thenReturn("client@mail.com");
 
         orderUseCase.createOrder(order);
+
+        OrderTrace trace = capturedTrace();
+        assertNull(trace.getPreviousState());
+        assertEquals("PENDIENTE", trace.getNewState());
+        assertEquals(5L, trace.getIdClient());
+        assertEquals("client@mail.com", trace.getClientEmail());
+        assertNull(trace.getIdEmployee());
+        assertNull(trace.getEmployeeEmail());
 
         assertEquals(OrderStateType.PENDIENTE, order.getState());
         assertNotNull(order.getDate());
@@ -192,10 +211,21 @@ class OrderUseCaseTest {
     @Test
     void assignOrder_shouldAssignEmployeeAndSetOrderInPreparation() {
         Order order = storedOrder(1L, OrderStateType.PENDIENTE, null);
+        order.setIdClient(5L);
         when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
         when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithEmail()));
+        when(authenticatedUserPort.getEmail()).thenReturn("employee@mail.com");
 
         Order result = orderUseCase.assignOrder(7L, 20L);
+
+        OrderTrace trace = capturedTrace();
+        assertEquals(20L, trace.getIdOrder());
+        assertEquals("PENDIENTE", trace.getPreviousState());
+        assertEquals("EN_PREPARACION", trace.getNewState());
+        assertEquals("client@mail.com", trace.getClientEmail());
+        assertEquals(7L, trace.getIdEmployee());
+        assertEquals("employee@mail.com", trace.getEmployeeEmail());
 
         assertSame(order, result);
         assertEquals(7L, result.getIdChef());
@@ -268,6 +298,7 @@ class OrderUseCaseTest {
         User client = new User();
         client.setId(5L);
         client.setPhone("3001234567");
+        client.setEmail("client@mail.com");
         return client;
     }
 
@@ -276,8 +307,16 @@ class OrderUseCaseTest {
         Order order = orderInPreparation(7L);
         when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
         when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithPhone()));
+        when(authenticatedUserPort.getEmail()).thenReturn("employee@mail.com");
 
         Order result = orderUseCase.markOrderReady(7L, 20L);
+
+        OrderTrace trace = capturedTrace();
+        assertEquals("EN_PREPARACION", trace.getPreviousState());
+        assertEquals("LISTO", trace.getNewState());
+        assertEquals("client@mail.com", trace.getClientEmail());
+        assertEquals(7L, trace.getIdEmployee());
+        assertEquals("employee@mail.com", trace.getEmployeeEmail());
 
         assertSame(order, result);
         assertEquals(OrderStateType.LISTO, result.getState());
@@ -350,10 +389,20 @@ class OrderUseCaseTest {
     @Test
     void deliverOrder_shouldSetDeliveredState_whenPinMatches() {
         Order order = readyOrder(1L, "123456");
+        order.setIdClient(5L);
         when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
         when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithEmail()));
+        when(authenticatedUserPort.getEmail()).thenReturn("employee@mail.com");
 
         Order result = orderUseCase.deliverOrder(7L, 20L, "123456");
+
+        OrderTrace trace = capturedTrace();
+        assertEquals("LISTO", trace.getPreviousState());
+        assertEquals("ENTREGADO", trace.getNewState());
+        assertEquals("client@mail.com", trace.getClientEmail());
+        assertEquals(7L, trace.getIdEmployee());
+        assertEquals("employee@mail.com", trace.getEmployeeEmail());
 
         assertSame(order, result);
         assertEquals(OrderStateType.ENTREGADO, result.getState());
@@ -447,8 +496,16 @@ class OrderUseCaseTest {
     void cancelOrder_shouldSetCancelledState_whenOrderIsPendingAndBelongsToTheClient() {
         Order order = clientOrder(5L, OrderStateType.PENDIENTE);
         when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(authenticatedUserPort.getEmail()).thenReturn("client@mail.com");
 
         Order result = orderUseCase.cancelOrder(5L, 20L);
+
+        OrderTrace trace = capturedTrace();
+        assertEquals("PENDIENTE", trace.getPreviousState());
+        assertEquals("CANCELADO", trace.getNewState());
+        assertEquals("client@mail.com", trace.getClientEmail());
+        assertNull(trace.getIdEmployee());
+        assertNull(trace.getEmployeeEmail());
 
         assertSame(order, result);
         assertEquals(OrderStateType.CANCELADO, result.getState());
@@ -494,5 +551,79 @@ class OrderUseCaseTest {
         assertThrows(OrderNotFoundException.class, () -> orderUseCase.cancelOrder(5L, 20L));
 
         verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    private User clientWithEmail() {
+        User client = new User();
+        client.setId(5L);
+        client.setEmail("client@mail.com");
+        return client;
+    }
+
+    private OrderTrace capturedTrace() {
+        ArgumentCaptor<OrderTrace> captor = ArgumentCaptor.forClass(OrderTrace.class);
+        verify(traceabilityPort).register(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    void assignOrder_shouldThrow_whenTheClientDoesNotExist() {
+        Order order = storedOrder(1L, OrderStateType.PENDIENTE, null);
+        order.setIdClient(5L);
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.empty());
+
+        assertThrows(ClientNotFoundException.class, () -> orderUseCase.assignOrder(7L, 20L));
+
+        assertEquals(OrderStateType.PENDIENTE, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+        verifyNoInteractions(traceabilityPort);
+    }
+
+    @Test
+    void assignOrder_shouldPropagateTheFailure_whenTheTraceCannotBeRegistered() {
+        Order order = storedOrder(1L, OrderStateType.PENDIENTE, null);
+        order.setIdClient(5L);
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithEmail()));
+        doThrow(new TraceabilityServiceUnavailableException()).when(traceabilityPort).register(any());
+
+        assertThrows(TraceabilityServiceUnavailableException.class, () -> orderUseCase.assignOrder(7L, 20L));
+    }
+
+    @Test
+    void markOrderReady_shouldNotSendTheSms_whenTheTraceCannotBeRegistered() {
+        Order order = orderInPreparation(7L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.of(clientWithPhone()));
+        doThrow(new TraceabilityServiceUnavailableException()).when(traceabilityPort).register(any());
+
+        assertThrows(TraceabilityServiceUnavailableException.class, () -> orderUseCase.markOrderReady(7L, 20L));
+
+        verifyNoInteractions(smsNotificationPort);
+    }
+
+    @Test
+    void deliverOrder_shouldThrow_whenTheClientDoesNotExist() {
+        Order order = readyOrder(1L, "123456");
+        order.setIdClient(5L);
+        when(restaurantEmployeePersistencePort.findRestaurantIdByEmployeeId(7L)).thenReturn(1L);
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(order);
+        when(userClientPort.findUserById(5L)).thenReturn(Optional.empty());
+
+        assertThrows(ClientNotFoundException.class, () -> orderUseCase.deliverOrder(7L, 20L, "123456"));
+
+        assertEquals(OrderStateType.LISTO, order.getState());
+        verify(orderPersistencePort, never()).updateOrder(any());
+    }
+
+    @Test
+    void cancelOrder_shouldPropagateTheFailure_whenTheTraceCannotBeRegistered() {
+        when(orderPersistencePort.findOrderById(20L)).thenReturn(clientOrder(5L, OrderStateType.PENDIENTE));
+        doThrow(new TraceabilityServiceUnavailableException()).when(traceabilityPort).register(any());
+
+        assertThrows(TraceabilityServiceUnavailableException.class, () -> orderUseCase.cancelOrder(5L, 20L));
     }
 }
