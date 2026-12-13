@@ -23,7 +23,8 @@ public class OrderJpaAdapter implements IOrderPersistencePort {
 
     @Override
     public void createOrder(Order order) {
-        orderRepository.save(orderEntityMapper.toEntity(order));
+        OrderEntity saved = orderRepository.save(orderEntityMapper.toEntity(order));
+        order.setId(saved.getId());
     }
 
     @Override
