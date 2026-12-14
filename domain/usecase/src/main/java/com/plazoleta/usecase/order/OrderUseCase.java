@@ -21,7 +21,10 @@ import com.plazoleta.model.order.OrderDish;
 import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
+import com.plazoleta.model.traceability.OrderTrace;
+import com.plazoleta.model.traceability.gateways.ITraceabilityPort;
 import com.plazoleta.model.user.User;
+import com.plazoleta.model.user.gateways.IAuthenticatedUserPort;
 import com.plazoleta.model.user.gateways.IUserClientPort;
 import com.plazoleta.usecase.api.IOrderServicePort;
 
@@ -40,14 +43,18 @@ public class OrderUseCase implements IOrderServicePort {
     private final IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort;
     private final IUserClientPort userClientPort;
     private final ISmsNotificationPort smsNotificationPort;
+    private final ITraceabilityPort traceabilityPort;
+    private final IAuthenticatedUserPort authenticatedUserPort;
 
-    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort, IUserClientPort userClientPort, ISmsNotificationPort smsNotificationPort) {
+    public OrderUseCase(IOrderPersistencePort orderPersistencePort, IRestaurantPersistencePort restaurantPersistencePort, IDishPersistencePort dishPersistencePort, IRestaurantEmployeePersistencePort restaurantEmployeePersistencePort, IUserClientPort userClientPort, ISmsNotificationPort smsNotificationPort, ITraceabilityPort traceabilityPort, IAuthenticatedUserPort authenticatedUserPort) {
         this.orderPersistencePort = orderPersistencePort;
         this.restaurantPersistencePort = restaurantPersistencePort;
         this.dishPersistencePort = dishPersistencePort;
         this.restaurantEmployeePersistencePort = restaurantEmployeePersistencePort;
         this.userClientPort = userClientPort;
         this.smsNotificationPort = smsNotificationPort;
+        this.traceabilityPort = traceabilityPort;
+        this.authenticatedUserPort = authenticatedUserPort;
     }
 
 
@@ -70,6 +77,7 @@ public class OrderUseCase implements IOrderServicePort {
         order.setState(OrderStateType.PENDIENTE);
         order.setDate(LocalDateTime.now());
         orderPersistencePort.createOrder(order);
+        registerTrace(order, null, authenticatedUserPort.getEmail(), null, null);
     }
 
     @Override
@@ -90,9 +98,12 @@ public class OrderUseCase implements IOrderServicePort {
             throw new OrderAlreadyAssignedException();
         }
 
+        String clientEmail = findClientEmail(order);
+
         order.setIdChef(idEmployee);
         order.setState(OrderStateType.EN_PREPARACION);
         orderPersistencePort.updateOrder(order);
+        registerTrace(order, OrderStateType.PENDIENTE, clientEmail, idEmployee, authenticatedUserPort.getEmail());
         return order;
     }
 
@@ -113,6 +124,8 @@ public class OrderUseCase implements IOrderServicePort {
         order.setPin(pin);
         order.setState(OrderStateType.LISTO);
         orderPersistencePort.updateOrder(order);
+        registerTrace(order, OrderStateType.EN_PREPARACION, client.getEmail(), idEmployee,
+                authenticatedUserPort.getEmail());
 
         smsNotificationPort.sendSms(client.getPhone(),
                 "Plazoleta: su pedido #" + order.getId() + " esta listo. Use el PIN " + pin + " para reclamarlo.");
@@ -134,8 +147,11 @@ public class OrderUseCase implements IOrderServicePort {
             throw new InvalidPinException();
         }
 
+        String clientEmail = findClientEmail(order);
+
         order.setState(OrderStateType.ENTREGADO);
         orderPersistencePort.updateOrder(order);
+        registerTrace(order, OrderStateType.LISTO, clientEmail, idEmployee, authenticatedUserPort.getEmail());
         return order;
     }
 
@@ -152,7 +168,27 @@ public class OrderUseCase implements IOrderServicePort {
 
         order.setState(OrderStateType.CANCELADO);
         orderPersistencePort.updateOrder(order);
+        registerTrace(order, OrderStateType.PENDIENTE, authenticatedUserPort.getEmail(), null, null);
         return order;
+    }
+
+    private String findClientEmail(Order order) {
+        return userClientPort.findUserById(order.getIdClient())
+                .orElseThrow(ClientNotFoundException::new)
+                .getEmail();
+    }
+
+    private void registerTrace(Order order, OrderStateType previousState, String clientEmail,
+                               Long idEmployee, String employeeEmail) {
+        OrderTrace trace = new OrderTrace();
+        trace.setIdOrder(order.getId());
+        trace.setIdClient(order.getIdClient());
+        trace.setClientEmail(clientEmail);
+        trace.setPreviousState(previousState == null ? null : previousState.name());
+        trace.setNewState(order.getState().name());
+        trace.setIdEmployee(idEmployee);
+        trace.setEmployeeEmail(employeeEmail);
+        traceabilityPort.register(trace);
     }
 
     private String generatePin() {

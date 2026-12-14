@@ -8,6 +8,7 @@ import com.plazoleta.model.exception.UserIsNotOwnerException;
 import com.plazoleta.model.restaurant.Restaurant;
 import com.plazoleta.model.restaurant.gateways.IRestaurantEmployeePersistencePort;
 import com.plazoleta.model.restaurant.gateways.IRestaurantPersistencePort;
+import com.plazoleta.model.user.RolesEnum;
 import com.plazoleta.model.user.User;
 import com.plazoleta.model.user.gateways.IUserClientPort;
 import com.plazoleta.usecase.api.IRestaurantServicePort;
@@ -33,7 +34,7 @@ public class RestaurantUseCase implements IRestaurantServicePort {
         User owner = userClientPort.findUserById(restaurant.getIdOwner())
                 .orElseThrow(OwnerNotFoundException::new);
 
-        if (!"ROLE_OWNER".equals(owner.getRoleName())) {
+        if (!RolesEnum.ROLE_OWNER.name().equals(owner.getRoleName())) {
             throw new UserIsNotOwnerException();
         }
         restaurantPersistencePort.createRestaurant(restaurant);
@@ -53,7 +54,7 @@ public class RestaurantUseCase implements IRestaurantServicePort {
 
         User employee = userClientPort.findUserById(idEmployee)
                 .orElseThrow(EmployeeNotFoundException::new);
-        if (!"ROLE_EMPLOYEE".equals(employee.getRoleName())) {
+        if (!RolesEnum.ROLE_EMPLOYEE.name().equals(employee.getRoleName())) {
             throw new UserIsNotEmployeeException();
         }
 
