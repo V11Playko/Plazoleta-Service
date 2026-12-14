@@ -13,4 +13,5 @@ public interface IOrderPersistencePort {
     List<Order> listOrdersByRestaurantAndState(Long idRestaurant, OrderStateType orderState, int page, int pageSize);
     Order findOrderById(Long idOrder);
     void updateOrder(Order order);
+    List<Long> findDeliveredOrderIdsByRestaurant(Long idRestaurant);
 }

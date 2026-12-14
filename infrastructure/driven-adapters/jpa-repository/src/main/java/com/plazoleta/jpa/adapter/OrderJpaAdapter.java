@@ -53,4 +53,8 @@ public class OrderJpaAdapter implements IOrderPersistencePort {
         orderRepository.save(orderEntityMapper.toEntity(order));
     }
 
+    @Override
+    public List<Long> findDeliveredOrderIdsByRestaurant(Long idRestaurant) {
+        return orderRepository.findIdsByRestaurantIdAndState(idRestaurant, OrderStateType.ENTREGADO);
+    }
 }

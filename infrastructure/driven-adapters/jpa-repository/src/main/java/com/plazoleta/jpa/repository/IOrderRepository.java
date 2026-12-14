@@ -18,4 +18,8 @@ public interface IOrderRepository extends CrudRepository<OrderEntity, Long> {
     boolean existsByIdClientAndStateIn(Long idClient, List<OrderStateType> states);
 
     Page<OrderEntity> findByRestaurantIdAndState(Long idRestaurant, OrderStateType state, Pageable pageable);
+
+    @Query("select o.id from OrderEntity o where o.restaurant.id = :idRestaurant and o.state = :state")
+    List<Long> findIdsByRestaurantIdAndState(@Param("idRestaurant") Long idRestaurant,
+                                             @Param("state") OrderStateType state);
 }
